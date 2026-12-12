@@ -1,7 +1,16 @@
+import { Bubble } from './components/ui/Bubble'
+import { LiquidGlassFilter } from './components/ui/LiquidGlassFilter'
+import { TagList } from './components/ui/TagList'
+
 export default function App() {
   return (
-    <main className="h-dvh w-screen">
-      <h1>Portfolio CodaCut</h1>
+    <main className="grid h-dvh w-screen place-items-center" data-open="true">
+      <LiquidGlassFilter />
+      <div className="w-80">
+        <Bubble title="Technologies">
+          <TagList tags={['React', 'TypeScript', 'Tailwind', 'PHP']} />
+        </Bubble>
+      </div>
     </main>
   )
 }
