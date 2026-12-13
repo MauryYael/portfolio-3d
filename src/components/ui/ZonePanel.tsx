@@ -1,34 +1,57 @@
 import { ZONE_CONTENT } from '../../data/content'
 import type { Zone } from '../../types/zone'
 import { Bubble } from './Bubble'
+import { Orb } from './Orb'
 import { TagList } from './TagList'
 
 interface ZonePanelProps {
   zone: Zone
+  openBubbleId: string | null
+  onOpenBubble: (bubbleId: string) => void
+  onCloseBubble: () => void
 }
 
-export function ZonePanel({ zone }: ZonePanelProps) {
+export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble }: ZonePanelProps) {
   const bubbles = ZONE_CONTENT[zone]
+  const openBubble = bubbles.find((bubble) => bubble.id === openBubbleId)
 
   return (
-    <div className="flex w-80 flex-col gap-4">
-      {bubbles.map((bubble) => (
-        <Bubble key={bubble.id} title={bubble.title}>
-          <div className="space-y-3">
-            {bubble.text && <p className="text-sm leading-relaxed text-ink/80">{bubble.text}</p>}
+    <div data-zone={zone} className="flex flex-col items-center gap-6 px-4 py-24">
+      <ul className="constellation">
+        {bubbles.map((bubble) => (
+          <li key={bubble.id}>
+            <Orb bubble={bubble} isActive={bubble.id === openBubbleId} onOpen={onOpenBubble} />
+          </li>
+        ))}
+      </ul>
 
-            {bubble.items && (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80">
-                {bubble.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
+      {openBubble && (
+        <div className="fiche">
+          <Bubble title={openBubble.title}>
+            <div className="space-y-3">
+              {openBubble.text && <p className="text-sm leading-relaxed text-ink/80">{openBubble.text}</p>}
 
-            {bubble.tags && <TagList tags={bubble.tags} />}
-          </div>
-        </Bubble>
-      ))}
+              {openBubble.items && (
+                <ul className="list-disc space-y-1 pl-5 text-sm text-ink/80">
+                  {openBubble.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {openBubble.tags && <TagList tags={openBubble.tags} />}
+
+              <button
+                type="button"
+                onClick={onCloseBubble}
+                className="lg-button rounded-full px-4 py-1.5 text-sm font-bold text-ink"
+              >
+                Fermer
+              </button>
+            </div>
+          </Bubble>
+        </div>
+      )}
     </div>
   )
 }
