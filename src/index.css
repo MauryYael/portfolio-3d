@@ -3,7 +3,7 @@
 @import "@fontsource-variable/nunito";
 @import "tailwindcss";
 
-/* Daisy UI : uniquement notre thème « pâte à modeler ». */
+/* Daisy UI : uniquement notre thème « pâte à modeler », aux couleurs de CodaCut. */
 @plugin "daisyui" {
   themes: false;
 }
@@ -17,21 +17,22 @@
   --color-base-100: #fffaf1;
   --color-base-200: #f5ecdd;
   --color-base-300: #e8dac4;
-  --color-base-content: #3b3127;
-  --color-primary: #f08a24;
-  --color-primary-content: #fffaf1;
-  --color-secondary: #5468ff;
+  --color-base-content: #10232a;
+  /* Bleu et azur du logo CodaCut (repris de codacut.fr). */
+  --color-primary: #0270e1;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0496ec;
   --color-secondary-content: #ffffff;
   --color-accent: #12a594;
   --color-accent-content: #ffffff;
-  --color-neutral: #3b3127;
+  --color-neutral: #10232a;
   --color-neutral-content: #fffaf1;
-  --color-info: #2f8fb5;
+  --color-info: #0496ec;
   --color-info-content: #ffffff;
-  --color-success: #3f9f5f;
+  --color-success: #2f9a5b;
   --color-success-content: #ffffff;
   --color-warning: #f2b630;
-  --color-warning-content: #3b3127;
+  --color-warning-content: #10232a;
   --color-error: #d9483d;
   --color-error-content: #ffffff;
 
@@ -50,10 +51,10 @@
   --font-display: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
 
   /* Une couleur par pôle : bg-codacut, text-etudes, etc. */
-  --color-codacut: #f08a24;
-  --color-etudes: #5468ff;
+  --color-codacut: #0270e1;
+  --color-etudes: #e8791a;
   --color-perso: #12a594;
-  --color-ink: #3b3127;
+  --color-ink: #10232a;
   --color-sea: #2f8fb5;
 }
 
@@ -62,7 +63,7 @@
   background-color: var(--color-base-100);
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.9),
-    inset 0 -4px 0 rgb(59 49 39 / 0.07),
+    inset 0 -4px 0 rgb(16 35 42 / 0.07),
     0 1px 2px rgb(30 60 80 / 0.12),
     0 18px 40px -16px rgb(20 60 85 / 0.45);
 }
