@@ -5,20 +5,20 @@ export const ZONES: readonly Zone[] = ['codacut', 'etudes', 'perso']
 export const ZONE_INFO: Record<Zone, ZoneInfo> = {
   codacut: {
     id: 'codacut',
-    title: 'Le Pôle Pro',
-    shortTitle: 'Pôle pro',
+    title: 'Le Pôle CodaCut',
+    shortTitle: 'Pôle CodaCut',
     subtitle: 'Projets pro',
   },
   etudes: {
     id: 'etudes',
-    title: 'Le Pôle Apprentissage',
-    shortTitle: 'Pôle études',
-    subtitle: 'Études',
+    title: 'Le Pôle Études',
+    shortTitle: 'Pôle Études',
+    subtitle: 'Formation',
   },
   perso: {
     id: 'perso',
-    title: 'Le Pôle Personnel',
-    shortTitle: 'Pôle perso',
-    subtitle: 'Projets perso',
+    title: 'Le Pôle Perso',
+    shortTitle: 'Pôle Perso',
+    subtitle: 'Passions et projets',
   },
 }
