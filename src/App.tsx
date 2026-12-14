@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Brand } from './components/ui/Brand'
 import { LiquidGlassFilter } from './components/ui/LiquidGlassFilter'
+import { ZoneHeader } from './components/ui/ZoneHeader'
 import { ZoneNav } from './components/ui/ZoneNav'
 import { ZonePanel } from './components/ui/ZonePanel'
+import { ZONE_INFO } from './data/zones'
 import type { Zone } from './types/zone'
 
 export default function App() {
@@ -14,21 +16,44 @@ export default function App() {
     setOpenBubbleId(null)
   }
 
+  function handleClose() {
+    setActiveZone(null)
+    setOpenBubbleId(null)
+  }
+  useEffect(()=>{
+    if(activeZone === null)return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      if (openBubbleId !== null) {
+        setOpenBubbleId(null)
+      } else{
+        setActiveZone(null)
+      }
+    }
+    window.addEventListener('keydown',handleKeyDown)
+    return ()=> window.removeEventListener('keydown', handleKeyDown)
+  }, [activeZone, openBubbleId])
+   useEffect(() => {
+    document.title = activeZone ? `${ZONE_INFO[activeZone].title} · Portfolio CodaCut` : 'Portfolio CodaCut'
+  }, [activeZone])
   return (
     <main className="grid h-dvh w-screen place-items-center overflow-y-auto" data-open="true">
       <LiquidGlassFilter />
-      <Brand />
+      {activeZone === null && <Brand />}
 
       {activeZone && (
-        <ZonePanel
-          zone={activeZone}
-          openBubbleId={openBubbleId}
-          onOpenBubble={setOpenBubbleId}
-          onCloseBubble={() => setOpenBubbleId(null)}
-        />
+        <>
+          <ZoneHeader zone={activeZone} onSelectZone={handleSelectZone} onClose={handleClose} />
+          <ZonePanel
+            zone={activeZone}
+            openBubbleId={openBubbleId}
+            onOpenBubble={setOpenBubbleId}
+            onCloseBubble={() => setOpenBubbleId(null)}
+          />
+        </>
       )}
 
-      <ZoneNav activeZone={activeZone} onSelectZone={handleSelectZone} />
+      {activeZone === null && <ZoneNav activeZone={activeZone} onSelectZone={handleSelectZone} />}
     </main>
   )
 }
