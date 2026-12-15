@@ -84,7 +84,7 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     name: 'Stemic',
     kind: 'Refonte de site',
     context: 'Logiciel de cartes sémantiques',
-    status: 'En cours',
+    status: 'En ligne',
     logo: '/clients/stemic-logo.svg',
     logoTone: 'light',
     preview: '/clients/stemic.webp',
@@ -95,5 +95,6 @@ export const CLIENT_PROJECTS: ClientProject[] = [
       'Les retours du client intégrés par séries de propositions',
     ],
     tags: ['Astro', 'Tailwind CSS', 'Bilingue'],
+    site: { url: 'https://stemic.omara.fr', domain: 'stemic.omara.fr' },
   },
 ]

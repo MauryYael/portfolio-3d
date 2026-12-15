@@ -7,6 +7,8 @@ export interface BubbleContent {
   text?: string
   items?: string[]
   tags?: string[]
+  image?: { src: string; alt: string }
+  link?: { label: string; href: string }
 }
 
 export interface ClientProject {
@@ -22,4 +24,15 @@ export interface ClientProject {
   done: string[]
   tags: string[]
   site?: { url: string; domain: string }
+}
+
+export interface BubbleContent {
+  id: string
+  title: string
+  icon: IconName
+  text?: string
+  items?: string[]
+  tags?: string[]
+  image?: { src: string; alt: string }
+  link?: { label: string; href: string }
 }
