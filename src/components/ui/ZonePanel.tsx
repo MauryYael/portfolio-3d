@@ -1,6 +1,5 @@
 import { ZONE_CONTENT } from '../../data/content'
 import type { Zone } from '../../types/zone'
-import type { GalleryImage } from '../../types/lightbox'
 import { Bubble } from './Bubble'
 import { Orb } from './Orb'
 import { TagList } from './TagList'
@@ -13,14 +12,11 @@ interface ZonePanelProps {
   openBubbleId: string | null
   onOpenBubble: (bubbleId: string) => void
   onCloseBubble: () => void
-  onOpenLightbox: (images: GalleryImage[], index: number) => void
 }
 
-export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble, onOpenLightbox }: ZonePanelProps) {
+export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble }: ZonePanelProps) {
   const bubbles = ZONE_CONTENT[zone]
   const openBubble = bubbles.find((bubble) => bubble.id === openBubbleId)
-  const photos = bubbles.flatMap((bubble) => (bubble.image ? [{ ...bubble.image, caption: bubble.title }] : []))
-  const photoIndex = photos.findIndex((photo) => photo.src === openBubble?.image?.src)
 
   return (
     <div data-zone={zone} data-detail={openBubble !== undefined} className="pole-view">
@@ -37,14 +33,9 @@ export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble, onO
           <Bubble title={openBubble.title}>
             <div className="space-y-3">
               {openBubble.image && (
-                <button
-                  type="button"
-                  onClick={() => onOpenLightbox(photos, photoIndex)}
-                  aria-label={`Agrandir la photo : ${openBubble.title}`}
-                  className="photo-frame block w-full cursor-zoom-in"
-                >
+                <div className="photo-frame">
                   <img src={openBubble.image.src} alt={openBubble.image.alt} />
-                </button>
+                </div>
               )}
               {openBubble.text && <p className="text-sm leading-relaxed text-ink/80">{openBubble.text}</p>}
 
