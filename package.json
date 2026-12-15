@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "zip": "npm run build && python scripts/preparer-zip.py"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

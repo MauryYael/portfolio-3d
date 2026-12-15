@@ -1,0 +1,40 @@
+# Réglages du serveur pour le portfolio en ligne (o2switch, Apache).
+# Ce fichier vient de public/ : le build le recopie tel quel dans dist/, donc dans le zip.
+# Sur le serveur, il n'apparaît qu'avec « Afficher les fichiers masqués » (Gestionnaire de fichiers > Paramètres).
+
+# 1. Toujours en HTTPS (code donné par la FAQ o2switch, « Forcer l'utilisation du HTTPS »).
+#    Le certificat Let's Encrypt doit être en place AVANT d'envoyer ce fichier.
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} !on
+RewriteRule ^(.*) https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. Hors des moteurs de recherche tant que des contenus sont provisoires (CV, photos, diplômes : voir README).
+#    Pour la version définitive : supprimer ces trois lignes.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+# 3. Le type des modèles 3D, pour que le serveur sache les compresser.
+AddType model/gltf-binary .glb
+
+# 4. Compression à l'envoi : le code et les modèles 3D partent bien plus légers.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml model/gltf-binary
+</IfModule>
+
+# 5. Cache du navigateur.
+<IfModule mod_headers.c>
+  # Le code et les polices changent de nom à chaque build : le navigateur peut les garder un an.
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Modèles, images, PDF : un jour, car ils gardent leur nom quand on les remplace.
+  <FilesMatch "\.(glb|png|jpe?g|webp|svg|pdf)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  # La page elle-même : toujours revérifiée, pour qu'une mise à jour se voie tout de suite.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
