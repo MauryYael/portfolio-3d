@@ -1,19 +1,6 @@
 import type { BubbleContent } from '../types/content'
 import type { Zone } from '../types/zone'
 
-const CONTACT: BubbleContent = {
-  id: 'contact',
-  title: 'Contact',
-  icon: 'mail',
-  items: [
-    'contact@codacut.fr',
-    'codacut.fr',
-    'LinkedIn : Yael Maury',
-    'Instagram : @codacut.fr',
-    'GitHub : MauryYael',
-  ],
-}
-
 export const ZONE_CONTENT: Record<Zone, BubbleContent[]> = {
   codacut: [
     {
@@ -41,7 +28,6 @@ export const ZONE_CONTENT: Record<Zone, BubbleContent[]> = {
       icon: 'layers',
       tags: ['React', 'TypeScript', 'Tailwind CSS', 'Astro', 'PHP', 'Shopify', 'WordPress', 'Vite', 'Git'],
     },
-    CONTACT,
   ],
   etudes: [
     {
@@ -87,7 +73,6 @@ export const ZONE_CONTENT: Record<Zone, BubbleContent[]> = {
         'Les failles web les plus courantes (OWASP Top 10)',
       ],
     },
-    CONTACT,
   ],
   perso: [
     {
@@ -114,6 +99,5 @@ export const ZONE_CONTENT: Record<Zone, BubbleContent[]> = {
       image: { src: '/perso/montage.webp', alt: 'Un de mes montages en cours dans Premiere Pro' },
     },
     { id: 'github', title: 'Projets GitHub', icon: 'github', text: 'Mes dépôts publics, lus en direct sur GitHub.' },
-    CONTACT,
   ],
 }
