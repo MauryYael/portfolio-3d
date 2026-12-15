@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Portfolio CodaCut
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Le portfolio de Yael Maury, sous la forme d'une île en 3D à explorer. Chaque bâtiment est un pôle :
 
-Currently, two official plugins are available:
+- **Pôle CodaCut** : mon auto-entreprise, mes services et mes projets clients ;
+- **Pôle Études** : mes diplômes, mon parcours, mon CV et mes compétences ;
+- **Pôle Perso** : la moto, le surf, le montage vidéo et mes dépôts GitHub, chargés en direct.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Projet réalisé pour l'UE React du Bachelor Développement informatique, Cybersécurité et IA (École Mira, Ajaccio).
 
-## React Compiler
+## Technologies
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 et TypeScript, avec Vite
+- Three.js, React Three Fiber et Drei pour la scène 3D
+- Tailwind CSS et daisyUI
+- Vitest pour les tests
 
-## Expanding the ESLint configuration
+## Lancer le projet
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Le site s'ouvre sur `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Autres commandes
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Commande | Rôle |
+|---|---|
+| `npm test` | lance les tests (le reducer de la navigation) |
+| `npm run lint` | vérifie le code avec ESLint |
+| `npm run build` | vérifie les types puis construit le site dans `dist/` |
+| `npm run preview` | affiche la version construite |
+
+## Organisation du code
 
 ```
+src/
+├── App.tsx            # le state de la visite : pôle ouvert, bulle ouverte, pôles visités
+├── api/               # l'appel à l'API GitHub
+├── components/
+│   ├── 3d/            # la scène 3D : l'île, les bâtiments, la caméra
+│   └── ui/            # l'interface : menu, bulles, fiches, projets
+├── data/              # les textes des pôles et les projets clients
+├── hooks/             # useLocalStorage
+├── state/             # le reducer de la navigation et son test
+└── types/             # les types TypeScript
+```
+
+Les crédits des modèles 3D sont dans `public/models/CREDITS.txt`.
