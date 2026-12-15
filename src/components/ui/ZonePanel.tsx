@@ -4,6 +4,7 @@ import { Bubble } from './Bubble'
 import { Orb } from './Orb'
 import { TagList } from './TagList'
 import { ProjectList } from './ProjectList'
+import { GithubRepos } from './GithubRepos'
 
 interface ZonePanelProps {
   zone: Zone
@@ -42,6 +43,7 @@ export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble }: Z
 
               {openBubble.tags && <TagList tags={openBubble.tags} />}
               {openBubble.id === 'projets' && <ProjectList />}
+              {openBubble.id === 'github' && <GithubRepos />}
               <button
                 type="button"
                 onClick={onCloseBubble}

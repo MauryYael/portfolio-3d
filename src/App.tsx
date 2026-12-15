@@ -6,6 +6,7 @@ import { ZoneNav } from './components/ui/ZoneNav'
 import { ZonePanel } from './components/ui/ZonePanel'
 import { ZONE_INFO } from './data/zones'
 import type { Zone } from './types/zone'
+import { useLocalStorage } from './hooks/useLocalStorage'
 
 const VISITED_KEY = 'portfolio-visited-zones'
 
@@ -13,14 +14,7 @@ const VISITED_KEY = 'portfolio-visited-zones'
 export default function App() {
   const [activeZone, setActiveZone] = useState<Zone | null>(null)
   const [openBubbleId, setOpenBubbleId] = useState<string | null>(null)
-  const [visitedZones, setVisitedZones]= useState<Zone[]>(()=>{
-    const saved = localStorage.getItem(VISITED_KEY)
-    try{
-    return saved ? (JSON.parse(saved) as Zone[]):[]}
-    catch{
-      return[]
-    }
-  })
+  const [visitedZones, setVisitedZones] = useLocalStorage<Zone[]>(VISITED_KEY, [])
 
   function handleSelectZone(zone: Zone) {
     setActiveZone(zone)
@@ -32,9 +26,7 @@ export default function App() {
     setActiveZone(null)
     setOpenBubbleId(null)
   }
-  useEffect(()=>{
-    localStorage.setItem(VISITED_KEY,JSON.stringify(visitedZones))
-  },[visitedZones])
+
 
 
   useEffect(()=>{
