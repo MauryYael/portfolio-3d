@@ -47,5 +47,3 @@ src/
 ├── state/             # le reducer de la navigation et son test
 └── types/             # les types TypeScript
 ```
-
-Les crédits des modèles 3D sont dans `public/models/CREDITS.txt`.

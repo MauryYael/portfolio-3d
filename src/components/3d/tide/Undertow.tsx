@@ -4,7 +4,8 @@
 // reste là en les remuant, chaque bras à son rythme (Idle), puis plonge (Submerge).
 // Le déroulé est réglé dans tideTable.ts.
 // Au bout d'un bras, il brandit une pancarte (Semaphore.tsx).
-// Modèle : « The Kraken » de Fabian van Dorst, Sketchfab, licence CC BY 4.0 (voir public/models/CREDITS.txt).
+// Modèle : « The Kraken » de Fabian van Dorst, Sketchfab, licence CC BY 4.0 (attribution obligatoire) :
+// https://sketchfab.com/3d-models/the-kraken-55d900af1bfa460fb0f9304ab9fc594b
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
