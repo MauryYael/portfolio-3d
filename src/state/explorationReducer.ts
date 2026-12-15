@@ -1,30 +1,36 @@
 import type { Zone } from '../types/zone'
 
+export interface DetailState {
+  bubbleId: string       
+  itemId: string | null  
+  isOpen: boolean      
+}
+
 export interface ExplorationState {
   activeZone: Zone | null
-  openBubbleId: string | null
+  detail: DetailState | null
 }
 
 export type ExplorationAction =
   | { type: 'ZONE_SELECTED'; zone: Zone }
   | { type: 'ZONE_CLOSED' }
-  | { type: 'BUBBLE_OPENED'; bubbleId: string }
+  | { type: 'BUBBLE_OPENED'; bubbleId: string; itemId: string | null }
   | { type: 'BUBBLE_CLOSED' }
 
 export const initialExploration: ExplorationState = {
   activeZone: null,
-  openBubbleId: null,
+  detail: null,
 }
 
 export function explorationReducer(state: ExplorationState, action: ExplorationAction): ExplorationState {
   switch (action.type) {
     case 'ZONE_SELECTED':
-      return { activeZone: action.zone, openBubbleId: null }
+      return { activeZone: action.zone, detail: null }
     case 'ZONE_CLOSED':
-      return { activeZone: null, openBubbleId: null }
+      return { activeZone: null, detail: null }
     case 'BUBBLE_OPENED':
-      return { ...state, openBubbleId: action.bubbleId }
+      return { ...state, detail: { bubbleId: action.bubbleId, itemId: action.itemId, isOpen: true } }
     case 'BUBBLE_CLOSED':
-      return { ...state, openBubbleId: null }
+      return { ...state, detail: state.detail ? { ...state.detail, isOpen: false } : null }
   }
 }

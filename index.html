@@ -10,9 +10,51 @@
     />
     <meta name="theme-color" content="#2f8fb5" />
     <title>Portfolio CodaCut</title>
+    <!-- La copie de l'écran de chargement attend ses styles (index.css les rend visibles) : jamais d'écran brut. -->
+    <style>
+      #root > .loader {
+        visibility: hidden;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        Copie de l’écran de chargement (src/components/3d/Loader.tsx) à 0 %.
+        Elle s'affiche dès que la page et ses styles arrivent, sans attendre le code de la 3D,
+        puis React la remplace au démarrage par le vrai écran. Garder les deux identiques.
+      -->
+      <div class="loader">
+        <span class="loader-sun" aria-hidden="true"></span>
+        <span class="loader-cloud" aria-hidden="true"></span>
+        <span class="loader-cloud loader-cloud-2" aria-hidden="true"></span>
+        <div class="loader-above">
+          <img class="loader-island" src="/chargement/ile.svg" alt="" width="240" height="124" />
+        </div>
+        <div class="loader-sea" aria-hidden="true"></div>
+        <div class="loader-brand">
+          <img src="/brand/codacut-mark.webp" alt="" width="240" height="195" />
+          <span>
+            <span class="loader-name">Coda<span>Cut</span></span>
+            <span class="loader-sub">Le portfolio de Yael Maury</span>
+          </span>
+        </div>
+        <div class="loader-info">
+          <p class="loader-percent">0<span> %</span></p>
+          <p class="loader-caption">L’île sort de l’eau…</p>
+          <div
+            class="loader-track"
+            role="progressbar"
+            aria-label="Chargement de l’île"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

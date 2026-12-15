@@ -5,7 +5,7 @@ import { ZONE_LAYOUT } from './zoneLayout';
 import type { Zone } from '../../types/zone';
 import { prefersReducedMotion } from './utils/motion';
 import { heightAt } from './utils/terrain';
-import { tideReach } from './tide/tideGauge';
+import { tideDip, tideReach, tideSlide } from './tide/tideGauge';
 
 interface CameraRigProps {
   activeZone: Zone | null;
@@ -185,13 +185,15 @@ export function CameraRig({ activeZone, isDetailOpen }: CameraRigProps) {
     const railWidth = 84;
     const sideFiche = isMobile && size.width > size.height && size.height <= 430;
     const sideFicheWidth = Math.min(size.width * 0.58, 26 * 16) + 8;
-    let goalX = 0;
+    // Easter egg (dossier ./tide) : tideSlide vaut 0 tant qu'il n'est pas déclenché.
+    let goalX = activeZone ? 0 : size.width * tideSlide(aspect);
     if (isDetailOpen && sideFiche) goalX = sideFicheWidth / 2;
     else if (isDetailOpen && !isMobile) goalX = (ficheWidth - railWidth) / 2;
     // Vue d'ensemble : l'île remonte un peu, pour que le ponton ne passe pas sous la barre du bas.
     // Mobile carré ou tenu couché : on remonte moins, sinon le toit passe sous le bandeau de titre.
     const focusY = isMobile ? size.height * (isDetailOpen && !sideFiche ? 0.3 : 0.16 - 0.11 * wideness(aspect)) : 0;
-    const goalY = activeZone ? focusY : size.height * (0.04 + 0.04 * shortScreen);
+    // Easter egg (dossier ./tide) : tideDip vaut 0 tant qu'il n'est pas déclenché.
+    const goalY = activeZone ? focusY : size.height * (0.04 + 0.04 * shortScreen - tideDip(aspect));
     const offsetEase = still ? 1 : 1 - Math.exp(-delta * 3.5);
     viewOffset.current.x += (goalX - viewOffset.current.x) * offsetEase;
     viewOffset.current.y += (goalY - viewOffset.current.y) * offsetEase;

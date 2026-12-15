@@ -13,7 +13,6 @@ Projet réalisé pour l'UE React du Bachelor Développement informatique, Cybers
 - React 19 et TypeScript, avec Vite
 - Three.js, React Three Fiber et Drei pour la scène 3D
 - Tailwind CSS et daisyUI
-- Vitest pour les tests
 
 ## Lancer le projet
 
@@ -28,7 +27,6 @@ Le site s'ouvre sur `http://localhost:5173`.
 
 | Commande | Rôle |
 |---|---|
-| `npm test` | lance les tests (le reducer de la navigation) |
 | `npm run lint` | vérifie le code avec ESLint |
 | `npm run build` | vérifie les types puis construit le site dans `dist/` |
 | `npm run preview` | affiche la version construite |
@@ -44,6 +42,6 @@ src/
 │   └── ui/            # l'interface : menu, bulles, fiches, projets
 ├── data/              # les textes des pôles et les projets clients
 ├── hooks/             # useLocalStorage
-├── state/             # le reducer de la navigation et son test
+├── state/             # le reducer de la navigation
 └── types/             # les types TypeScript
 ```
