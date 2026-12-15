@@ -3,6 +3,21 @@ import { fetchRepos, GITHUB_USER } from '../../api/github'
 import type { GithubRepo } from '../../types/github'
 import { Icon } from './Icon'
 
+// Rendu repris de la maquette : la logique (state, effet, AbortController) est celle écrite plus haut, inchangée.
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: '#3178c6',
+  JavaScript: '#e8c22c',
+  Python: '#3572a5',
+  PHP: '#777bb4',
+  HTML: '#e34c26',
+  CSS: '#663399',
+  Astro: '#ff5a03',
+  Liquid: '#67b8de',
+  Shell: '#89e051',
+}
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' })
+
 export function GithubRepos() {
   const [repos, setRepos] = useState<GithubRepo[] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -28,21 +43,27 @@ export function GithubRepos() {
   }, [])
 
   if (isLoading) {
-    return <p className="text-sm text-ink/70" aria-busy="true">Chargement des dépôts…</p>
+    return (
+      <ul className="space-y-2" aria-busy="true" aria-label="Chargement des projets GitHub">
+        {[0, 1, 2].map((index) => (
+          <li key={index} className="skeleton h-[4.5rem] rounded-2xl bg-white/40" />
+        ))}
+      </ul>
+    )
   }
 
   if (error) {
     return (
-      <p role="alert" className="rounded-2xl bg-error/15 p-3 text-sm text-ink">
+      <div role="alert" className="alert alert-soft alert-error rounded-2xl text-sm">
         {error}
-      </p>
+      </div>
     )
   }
 
   const visibleRepos = repos ?? []
 
   if (visibleRepos.length === 0) {
-    return <p className="text-sm text-ink/70">Aucun dépôt public pour l'instant.</p>
+    return <p className="text-sm text-ink/70">Aucun dépôt public pour l’instant.</p>
   }
 
   return (
@@ -53,15 +74,33 @@ export function GithubRepos() {
             href={repo.html_url}
             target="_blank"
             rel="noreferrer"
-            className="lg-card flex items-start gap-3 rounded-2xl p-3 transition hover:bg-white/50"
+            className="lg-card group flex items-start gap-3 rounded-2xl p-3 transition hover:-translate-y-0.5 hover:bg-white/55"
           >
             <Icon name="github" className="mt-0.5 size-5 shrink-0 text-ink/50" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold text-ink">{repo.name}</span>
-              {repo.description && <span className="block text-xs text-ink/70">{repo.description}</span>}
-              <span className="mt-1 flex gap-3 text-xs text-ink/60">
-                {repo.language && <span>{repo.language}</span>}
-                <span>★ {repo.stargazers_count}</span>
+              <span className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                <span className="truncate">{repo.name}</span>
+                <Icon name="external" className="size-3.5 shrink-0 text-ink/30 transition group-hover:text-perso" />
+              </span>
+              {repo.description && (
+                <span className="mt-0.5 block text-xs leading-snug text-ink/75">{repo.description}</span>
+              )}
+              <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-ink/60">
+                {repo.language && (
+                  <span className="flex items-center gap-1">
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{ backgroundColor: LANGUAGE_COLORS[repo.language] ?? '#9b8f80' }}
+                      aria-hidden="true"
+                    />
+                    {repo.language}
+                  </span>
+                )}
+                <span className="flex items-center gap-1">
+                  <Icon name="star" className="size-3.5" />
+                  {repo.stargazers_count}
+                </span>
+                <span>Mis à jour en {dateFormat.format(new Date(repo.updated_at))}</span>
               </span>
             </span>
           </a>

@@ -1,6 +1,6 @@
-import type { ClientProject } from '../types/content'
+import type { ClientProject } from '../types/content';
 
-// Textes repris de codacut.fr et des projets réels. À relire avant la mise en ligne.
+/** Les projets clients de CodaCut, affichés dans la bulle « Projets clients » du Pôle CodaCut. */
 export const CLIENT_PROJECTS: ClientProject[] = [
   {
     id: 'stella-di-lava',
@@ -9,9 +9,12 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     context: 'Paillote, golfe de Lava',
     status: 'En ligne',
     logo: '/clients/stella-di-lava-logo.webp',
+    // Logo doré, pensé pour un fond sombre.
     logoTone: 'dark',
     preview: '/clients/stella-di-lava.webp',
     summary: 'Une paillote sans aucun site. Aujourd’hui, sa carte est en ligne, en français et en anglais.',
+    beforeLabel: 'Avant',
+    before: 'Aucun site.',
     done: [
       'Un site en français et en anglais',
       'Une carte interactive, avec les plats végétariens et les allergènes signalés',
@@ -32,6 +35,8 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     logoTone: 'light',
     preview: '/clients/artefact.webp',
     summary: 'Des fiches papier remplacées par une saisie sur téléphone, géolocalisée, avec photos.',
+    beforeLabel: 'Avant',
+    before: 'Des fiches papier remplies sur le terrain, puis ressaisies.',
     done: [
       'Des formulaires de saisie par type de vestige : moulins, aires à battre, canaux',
       'La géolocalisation du vestige depuis le téléphone',
@@ -41,6 +46,7 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     ],
     tags: ['PHP', 'Sur mesure', 'Mobile'],
     site: { url: 'https://artefact-corse.fr', domain: 'artefact-corse.fr' },
+    note: 'Projet soutenu par la Collectivité de Corse.',
   },
   {
     id: 'rpm-racing',
@@ -52,6 +58,8 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     logoTone: 'dark',
     preview: '/clients/rpm-racing.webp',
     summary: 'Trouver les pièces compatibles avec sa moto en trois choix : marque, modèle, année.',
+    beforeLabel: 'Le besoin',
+    before: 'Aider chaque client à trouver les pièces qui se montent sur sa moto.',
     done: [
       'La page d’accueil refaite',
       'Des collections réorganisées, de 14 à 9',
@@ -71,6 +79,8 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     logoTone: 'light',
     preview: '/clients/sirocco.webp',
     summary: 'Je tiens à jour le site du festival et je prépare chaque nouvelle édition.',
+    beforeLabel: 'Le besoin',
+    before: 'Reprendre le suivi d’un site WordPress existant.',
     done: [
       'Les mentions légales et la politique de confidentialité',
       'Un nouveau pied de page et une icône de site',
@@ -89,6 +99,8 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     logoTone: 'light',
     preview: '/clients/stemic.webp',
     summary: 'La refonte du site de présentation d’un logiciel, en français et en anglais.',
+    beforeLabel: 'Le besoin',
+    before: 'Moderniser le site de présentation, sans toucher au logiciel.',
     done: [
       '17 pages redessinées, en français et en anglais',
       'La langue de l’appareil détectée à l’arrivée',
@@ -97,4 +109,4 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     tags: ['Astro', 'Tailwind CSS', 'Bilingue'],
     site: { url: 'https://stemic.omara.fr', domain: 'stemic.omara.fr' },
   },
-]
+];

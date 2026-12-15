@@ -1,7 +1,8 @@
 interface TagListProps {
-  tags: string[]
+  tags: string[];
 }
 
+/** Liste de pastilles en verre (technologies, compétences, faits). */
 export function TagList({ tags }: TagListProps) {
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -11,5 +12,5 @@ export function TagList({ tags }: TagListProps) {
         </li>
       ))}
     </ul>
-  )
+  );
 }

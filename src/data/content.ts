@@ -1,103 +1,60 @@
-import type { BubbleContent } from '../types/content'
-import type { Zone } from '../types/zone'
+import type { Bubble } from '../types/bubble';
+import type { Zone } from '../types/zone';
+import { CLIENT_PROJECTS } from './projects';
+import { MONTAGE, PASSIONS } from './perso';
 
-export const ZONE_CONTENT: Record<Zone, BubbleContent[]> = {
+/** La bulle commune des projets clients du Pôle CodaCut. */
+export const PROJECTS_BUBBLE_ID = 'projets';
+
+/**
+ * Les bulles de chaque pôle, dans l'ordre de la constellation :
+ * celles de gauche de haut en bas, puis celles de droite.
+ */
+export const ZONE_CONTENT: Record<Zone, Bubble[]> = {
   codacut: [
     {
       id: 'agence',
-      title: "L'agence",
-      icon: 'briefcase',
-      text: 'CodaCut, c’est mon auto-entreprise. Je conçois, je code et je livre moi-même des sites et des outils web pour les commerces et les associations de Corse.',
-      items: ['Ajaccio, partout en Corse', 'Un seul interlocuteur', 'En ligne en 7 à 14 jours'],
+      label: 'L’agence',
+      side: 'left',
+      size: 'lg',
+      visual: { kind: 'logo', src: '/brand/codacut-mark.webp', alt: 'Logo CodaCut', tone: 'light' },
     },
+    { id: 'services', label: 'Ce que je fais', side: 'left', size: 'md', visual: { kind: 'icon', icon: 'layout' } },
     {
-      id: 'services',
-      title: 'Ce que je fais',
-      icon: 'layout',
-      items: [
-        'Sites vitrines, pour les restaurants et les artisans',
-        'Applications web sur mesure, comme Artefact',
-        'Boutiques en ligne',
-        'Refonte et maintenance de sites existants',
-      ],
+      // Une seule bulle pour tous les projets : ses logos sont dérivés de la liste des projets.
+      id: PROJECTS_BUBBLE_ID,
+      label: 'Projets clients',
+      side: 'right',
+      size: 'xl',
+      visual: {
+        kind: 'logos',
+        items: CLIENT_PROJECTS.map((project) => ({ src: project.logo, tone: project.logoTone })),
+      },
     },
-    { id: 'projets', title: 'Projets clients', icon: 'window' },
-    {
-      id: 'technologies',
-      title: 'Technologies',
-      icon: 'layers',
-      tags: ['React', 'TypeScript', 'Tailwind CSS', 'Astro', 'PHP', 'Shopify', 'WordPress', 'Vite', 'Git'],
-    },
+    { id: 'technologies', label: 'Technologies', side: 'right', size: 'md', visual: { kind: 'icon', icon: 'layers' } },
   ],
   etudes: [
-    {
-      id: 'diplomes',
-      title: 'Diplômes',
-      icon: 'award',
-      items: [
-        'Bachelor Développement informatique, Cybersécurité et IA, École Mira, Ajaccio (en cours)',
-        'Bac Maths et Physique-chimie, Lycée Laetitia Bonaparte, Ajaccio (2025, mention Assez bien)',
-        'Bootcamp OSINT & CTI, association CyberV, 5 semaines (été 2026)',
-      ],
-    },
-    {
-      id: 'parcours',
-      title: 'Parcours',
-      icon: 'route',
-      items: [
-        'Depuis 2025 : Bachelor à l’École Mira, aujourd’hui en 2e année. Ce portfolio valide l’UE de React.',
-        'Aujourd’hui : CodaCut, mon auto-entreprise. Premiers clients, premiers sites et outils en production.',
-      ],
-    },
-    {
-      id: 'cv',
-      title: 'Mon CV',
-      icon: 'file',
-      text: 'Mon CV à jour, adresse et téléphone masqués.',
-      link: { label: 'Ouvrir mon CV', href: '/perso/cv.pdf' },
-    },
-    {
-      id: 'competences',
-      title: 'Compétences',
-      icon: 'code',
-      tags: ['C', 'Python', 'SQL', 'Bash', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'PHP', 'Linux', 'Réseau', 'OSINT'],
-    },
-    {
-      id: 'cyber',
-      title: 'Cybersécurité',
-      icon: 'lock',
-      text: 'En parallèle du développement web, je me forme à la cybersécurité : comprendre comment un système tombe pour mieux le protéger.',
-      items: [
-        'Linux au quotidien : droits, services, journaux',
-        'Les bases du réseau : ports, protocoles, pare-feu',
-        'Les failles web les plus courantes (OWASP Top 10)',
-      ],
-    },
+    { id: 'diplomes', label: 'Diplômes', side: 'left', size: 'lg', visual: { kind: 'icon', icon: 'award' } },
+    { id: 'parcours', label: 'Parcours', side: 'left', size: 'md', visual: { kind: 'icon', icon: 'route' } },
+    { id: 'cv', label: 'Mon CV', side: 'left', size: 'md', visual: { kind: 'document' } },
+    { id: 'competences', label: 'Compétences', side: 'right', size: 'md', visual: { kind: 'icon', icon: 'code' } },
+    { id: 'cyber', label: 'Cybersécurité', side: 'right', size: 'md', visual: { kind: 'icon', icon: 'lock' } },
   ],
   perso: [
-    {
-      id: 'moto',
-      title: 'Moto',
-      icon: 'bike',
-      text: 'Passionné de moto depuis ma première 50 cc, à 15 ans. Aujourd’hui, je roule en Kawasaki Z650.',
-      tags: ['649 cm³', 'Bicylindre', '68 ch'],
-      image: { src: '/perso/moto.webp', alt: 'Ma Kawasaki Z650 verte, garée sur une route de montagne' },
-    },
-    {
-      id: 'surf',
-      title: 'Surf',
-      icon: 'waves',
-      text: 'Passionné de surf depuis tout petit.',
-      image: { src: '/perso/surf.webp', alt: 'Moi sur la plage, planche sous le bras, face aux vagues' },
-    },
+    ...PASSIONS.map((passion): Bubble => ({
+      id: passion.id,
+      label: passion.title,
+      side: 'left',
+      size: 'lg',
+      visual: { kind: 'photo', src: passion.image, alt: passion.imageAlt, position: passion.imagePosition },
+    })),
     {
       id: 'montage',
-      title: 'Montage vidéo',
-      icon: 'film',
-      text: 'Passionné de montage vidéo depuis des années : c’est le « Cut » de CodaCut.',
-      items: ['Formation Editing 360 : montage sur Premiere Pro, motion design sur After Effects et sound design'],
-      image: { src: '/perso/montage.webp', alt: 'Un de mes montages en cours dans Premiere Pro' },
+      label: MONTAGE.title,
+      side: 'right',
+      size: 'lg',
+      visual: { kind: 'photo', src: MONTAGE.image, alt: MONTAGE.imageAlt },
     },
-    { id: 'github', title: 'Projets GitHub', icon: 'github', text: 'Mes dépôts publics, lus en direct sur GitHub.' },
+    { id: 'github', label: 'Projets GitHub', side: 'right', size: 'md', visual: { kind: 'icon', icon: 'github' } },
   ],
-}
+};
