@@ -3,6 +3,7 @@ import type { Zone } from '../../types/zone'
 import { Bubble } from './Bubble'
 import { Orb } from './Orb'
 import { TagList } from './TagList'
+import { ProjectList } from './ProjectList'
 
 interface ZonePanelProps {
   zone: Zone
@@ -40,7 +41,7 @@ export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble }: Z
               )}
 
               {openBubble.tags && <TagList tags={openBubble.tags} />}
-
+              {openBubble.id === 'projets' && <ProjectList />}
               <button
                 type="button"
                 onClick={onCloseBubble}

@@ -1,0 +1,35 @@
+Modèles 3D de la maquette
+=========================
+
+Tous les fichiers .glb de ce dossier viennent de Kenney (www.kenney.nl),
+sous licence Creative Commons Zero (CC0) : utilisation libre, attribution non obligatoire.
+
+- nature/     Nature Kit (2.1)            https://kenney.nl/assets/nature-kit
+- furniture/  Furniture Kit               https://kenney.nl/assets/furniture-kit
+- city/       City Kit (Commercial) 2.1   https://kenney.nl/assets/city-kit-commercial
+- water/      Watercraft Kit              https://kenney.nl/assets/watercraft-kit
+- survival/   Survival Kit (2.0)          https://kenney.nl/assets/survival-kit
+
+Seule une sélection des modèles a été gardée. Les dossiers city/, water/ et survival/
+contiennent la texture colormap.png que leurs modèles référencent.
+
+Ajouts du 13/12/2026 (refonte de l'île) :
+- nature/ : rochers gris (stone_*), statues du chantier de fouilles, palmiers,
+  pins, souches, champignons, fleurs, herbes, rondins, canoë, pierres du feu de camp.
+- survival/ : fût, caisses, seau, pelle, pioche, poteau indicateur.
+
+Construits en code dans src/components/3d/ (aucun modèle téléchargé) :
+le terrain de l'île et ses détails au sol (touffes d'herbe, fleurs, galets),
+le Pôle Études (bâtiment, coupole, antennes, parabole, serveurs, drapeau),
+le garage, la moto, les planches de surf, le phare et son faisceau, le ponton,
+la terrasse du QG (auvent, parasols, chevalet, caméra sur trépied), l'enseigne,
+le chantier de fouilles (fosse, clôture), le coin de plage, le feu de camp et sa fumée,
+les lampadaires, le ciel, les nuages, les mouettes, l'écume, les sillages des bateaux
+et les éclats de soleil sur la mer.
+
+Exception, ajoutée le 14/12/2026 (voir « Easter egg » dans le README) :
+- tide/undertow.glb : « The Kraken » par Fabian van Dorst, via Sketchfab,
+  licence Creative Commons Attribution 4.0 (CC BY 4.0) : attribution obligatoire.
+  https://sketchfab.com/3d-models/the-kraken-55d900af1bfa460fb0f9304ab9fc594b
+  Fichier d'origine non modifié ; le carré d'eau et les squelettes de secours sont retirés à l'affichage.
+  Si l'easter egg est retiré, supprimer le fichier et ce paragraphe.

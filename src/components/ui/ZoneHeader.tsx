@@ -15,7 +15,7 @@ export function ZoneHeader({ zone, onSelectZone, onClose }: ZoneHeaderProps) {
   return (
     <header
       data-zone={zone}
-      className="clay absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full py-2 pr-2 pl-5 md:top-5"
+      className="clay fixed top-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 rounded-full py-2 pr-2 pl-5 md:top-5"
     >
       <div>
         <p className="text-xs font-extrabold tracking-wider text-(--zone) uppercase">{info.subtitle}</p>
