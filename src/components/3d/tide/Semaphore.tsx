@@ -18,12 +18,12 @@ import { HOIST_AT, HOIST_TIME, score } from './tideTable';
 const NOTICE = '/tide/notice.webp';
 
 /** Taille de l'affiche dans la scène : largeur 3, hauteur 4, comme l'image. */
-const WIDTH = 2.88;
-const HEIGHT = 3.84;
+const WIDTH = 2.4;
+const HEIGHT = 3.2;
 /** Le carton dépasse un peu autour de l'affiche. */
-const MARGIN = 0.08;
-/** Hauteur du milieu de l'affiche au-dessus de la poignée : le bas de l'affiche reste à 0,4 au-dessus de la main. */
-const RISE = 0.4 + HEIGHT / 2;
+const MARGIN = 0.07;
+/** Hauteur du milieu de l'affiche au-dessus de la poignée. */
+const RISE = 2.0;
 
 /**
  * De combien la pancarte est comptée plus près de la caméra qu'elle ne l'est (voir bringForward).

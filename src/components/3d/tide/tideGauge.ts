@@ -1,7 +1,7 @@
 // EASTER EGG (hors évaluation, réalisé avec Claude).
 // Trois clics sur le bateau de pêcheur mouillé au large du phare réveillent quelque chose juste derrière lui.
 // Les noms parlent de marée pour ne pas gâcher la surprise à qui survole le code.
-// Tout tient dans ce dossier : le reste du site n'en connaît que deux fichiers (Scene.tsx et CameraRig.tsx).
+// Tout tient dans ce dossier : le reste du site n'en connaît que deux lignes (Scene.tsx et CameraRig.tsx).
 import { useSyncExternalStore } from 'react';
 import { score, SHOWN_AT } from './tideTable';
 
@@ -97,30 +97,8 @@ function smoothstep(x: number, from: number, to: number) {
 
 /** Recul de la caméra en vue d'ensemble : vaut 1 en temps normal (lu par CameraRig.tsx). */
 export function tideReach(aspect: number) {
-  // Écran très en hauteur : il y a déjà la place au-dessus de l'île. Écran 4:3 : c'est là qu'il faut reculer le plus.
-  const side = 0.08 + 0.86 * smoothstep(aspect, 0.6, 1.3) - 0.08 * smoothstep(aspect, 1.33, 1.7);
-  // Tablette, téléphone sous la barre du navigateur, écran presque carré : la chose sort derrière l'île et
-  // sa pancarte dépasserait en haut de l'image. Mesuré pour qu'elle reste entière, de 0,56 à 1,25.
-  const behind = 0.2 * smoothstep(aspect, 0.46, 0.58) * (1 - smoothstep(aspect, 1, 1.25));
-  return (1 + tide.level * side) * (1 + tide.level * behind);
-}
-
-/**
- * Descente de l'image pendant la marée, en part de la hauteur de l'écran (lu par CameraRig.tsx) : 0 en temps normal.
- * La pancarte arrive tout en haut de l'image, qui redescend pour la garder entière. Sauf sur un écran très en
- * hauteur, où elle a déjà sa place et où l'île se rapprocherait des bulles du bas.
- */
-export function tideDip(aspect: number) {
-  return tide.level * 0.045 * smoothstep(aspect, 0.5, 0.75);
-}
-
-/**
- * Glissement de l'image vers la gauche pendant la marée, en part de la largeur de l'écran (lu par CameraRig.tsx) :
- * 0 en temps normal. Sur un écran 4:3 ou à peine moins large, la chose sort tout à droite et sa pancarte
- * dépasserait du bord. Mesuré pour qu'elle reste entière, de 1,05 à 1,45 ; ailleurs, elle a déjà sa place.
- */
-export function tideSlide(aspect: number) {
-  return tide.level * 0.065 * smoothstep(aspect, 1.05, 1.25) * (1 - smoothstep(aspect, 1.25, 1.45));
+  // Écran en hauteur : il y a déjà la place au-dessus de l'île. Écran 4:3 : c'est là qu'il faut reculer le plus.
+  return 1 + tide.level * (0.08 + 0.86 * smoothstep(aspect, 0.6, 1.3) - 0.08 * smoothstep(aspect, 1.33, 1.7));
 }
 
 /** Angle, vu de la caméra, où la marée arrive : derrière l'île sur un écran en hauteur, sur le côté sinon. */

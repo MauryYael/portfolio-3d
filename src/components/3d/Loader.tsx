@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type TransitionEvent } from 'react';
+import { useState } from 'react';
 import { useProgress } from '@react-three/drei';
 
 interface LoaderProps {
@@ -10,11 +10,9 @@ interface LoaderProps {
 const DOWNLOAD_SHARE = 0.9;
 
 /**
- * Écran de chargement « L'île émerge », monté par Scene à côté du Canvas : un ciel, une mer, et l'île qui monte hors de l'eau
- * au rythme du chargement. Les styles sont dans index.css (section « Écran de chargement »).
- * index.html en contient une copie à 0 %, affichée avant que le code de la 3D n'arrive :
- * garder les deux identiques.
+ * Écran de chargement des modèles 3D, monté par Scene à côté du Canvas.
  * useProgress lit le gestionnaire de chargement de three.js : il marche hors du Canvas.
+ * Il se retire en fondu quand Scene annonce l'île prête (SceneReady), puis laisse passer les clics (inert).
  */
 export function Loader({ isReady }: LoaderProps) {
   const { progress } = useProgress();
@@ -23,57 +21,29 @@ export function Loader({ isReady }: LoaderProps) {
   // (information tirée des rendus précédents : mise à jour pendant le rendu, ch. 4).
   const [peak, setPeak] = useState(0);
   if (progress > peak) setPeak(progress);
-  // Une fois le fondu fini, l'écran quitte la page : ses vagues et ses nuages cessent de tourner pendant la visite.
-  const [isGone, setIsGone] = useState(false);
   const shown = isReady ? 100 : Math.round(Math.max(peak, progress) * DOWNLOAD_SHARE);
-
-  function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
-    if (isReady && event.target === event.currentTarget && event.propertyName === 'opacity') setIsGone(true);
-  }
-
-  if (isGone) return null;
+  const isDone = isReady;
 
   return (
     <div
-      inert={isReady}
-      className={`loader ${isReady ? 'is-done' : ''}`}
-      style={{ '--p': shown / 100 } as CSSProperties}
-      onTransitionEnd={handleTransitionEnd}
+      inert={isDone}
+      className={`absolute inset-0 z-30 grid place-items-center bg-gradient-to-b from-[#c4e8f2] to-[#3aa3c9] transition-opacity delay-100 duration-700 ${
+        isDone ? 'pointer-events-none opacity-0' : 'opacity-100'
+      }`}
     >
-      <span className="loader-sun" aria-hidden="true" />
-      <span className="loader-cloud" aria-hidden="true" />
-      <span className="loader-cloud loader-cloud-2" aria-hidden="true" />
-
-      <div className="loader-above">
-        <img className="loader-island" src="/chargement/ile.svg" alt="" width={240} height={124} />
-      </div>
-      <div className="loader-sea" aria-hidden="true" />
-
-      <div className="loader-brand">
-        <img src="/brand/codacut-mark.webp" alt="" width={240} height={195} />
-        <span>
-          <span className="loader-name">
-            Coda<span>Cut</span>
-          </span>
-          <span className="loader-sub">Le portfolio de Yael Maury</span>
-        </span>
-      </div>
-
-      <div className="loader-info">
-        <p className="loader-percent">
-          {shown}
-          <span> %</span>
-        </p>
-        <p className="loader-caption">L’île sort de l’eau…</p>
-        <div
-          className="loader-track"
-          role="progressbar"
-          aria-label="Chargement de l’île"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={shown}
-        >
-          <span />
+      <div className="clay flex w-[min(20rem,calc(100%-3rem))] flex-col items-center gap-4 rounded-[2rem] px-8 py-7 text-center">
+        <svg viewBox="0 0 64 40" className="loader-bob w-24" aria-hidden="true">
+          <ellipse cx="32" cy="30" rx="26" ry="8" fill="#f2d9a2" />
+          <ellipse cx="32" cy="27" rx="20" ry="6.5" fill="#9bd06a" />
+          <path d="M22 26 L26 12 L30 26 Z" fill="#2e8a63" />
+          <path d="M31 26 L36 8 L41 26 Z" fill="#3c9a6f" />
+          <rect x="13" y="20" width="8" height="6" rx="1.5" fill="#f08a24" />
+          <rect x="44" y="16" width="3" height="10" fill="#e2463c" />
+        </svg>
+        <div className="w-full">
+          <p className="font-display text-lg font-semibold text-ink">L’île sort de l’eau…</p>
+          <progress className="progress progress-primary mt-3 h-2.5 w-full" value={shown} max={100} />
+          <p className="mt-1 text-xs font-bold text-ink/50">{shown} %</p>
         </div>
       </div>
     </div>
