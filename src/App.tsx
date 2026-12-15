@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useReducer } from 'react'
 import { Brand } from './components/ui/Brand'
 import { LiquidGlassFilter } from './components/ui/LiquidGlassFilter'
 import { ZoneHeader } from './components/ui/ZoneHeader'
@@ -7,24 +7,24 @@ import { ZonePanel } from './components/ui/ZonePanel'
 import { ZONE_INFO } from './data/zones'
 import type { Zone } from './types/zone'
 import { useLocalStorage } from './hooks/useLocalStorage'
+import { Scene } from './components/3d/Scene'
+import { explorationReducer, initialExploration } from './state/explorationReducer'
 
 const VISITED_KEY = 'portfolio-visited-zones'
 
 
 export default function App() {
-  const [activeZone, setActiveZone] = useState<Zone | null>(null)
-  const [openBubbleId, setOpenBubbleId] = useState<string | null>(null)
+  const [state, dispatch] = useReducer(explorationReducer, initialExploration)
+  const { activeZone, openBubbleId } = state
   const [visitedZones, setVisitedZones] = useLocalStorage<Zone[]>(VISITED_KEY, [])
 
   function handleSelectZone(zone: Zone) {
-    setActiveZone(zone)
-    setOpenBubbleId(null)
+    dispatch({type: 'ZONE_SELECTED', zone})
     setVisitedZones((current)=> (current.includes(zone)? current:[...current,zone]))
   }
 
   function handleClose() {
-    setActiveZone(null)
-    setOpenBubbleId(null)
+    dispatch({type: 'ZONE_CLOSED'})
   }
 
 
@@ -34,9 +34,9 @@ export default function App() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       if (openBubbleId !== null) {
-        setOpenBubbleId(null)
+        dispatch({type: 'BUBBLE_CLOSED'})
       } else{
-        setActiveZone(null)
+        dispatch({type: 'ZONE_CLOSED'})
       }
     }
     window.addEventListener('keydown',handleKeyDown)
@@ -46,19 +46,29 @@ export default function App() {
     document.title = activeZone ? `${ZONE_INFO[activeZone].title} · Portfolio CodaCut` : 'Portfolio CodaCut'
   }, [activeZone])
   return (
-    <main className="grid h-dvh w-screen place-items-center overflow-y-auto" data-open="true">
+    <main className="relative h-dvh w-screen overflow-clip bg-sea" data-open="true">
+      <h1 className="sr-only">Portfolio CodaCut : une île à explorer</h1>
       <LiquidGlassFilter />
+      <Scene
+        activeZone={activeZone}
+        isDetailOpen={openBubbleId !== null}
+        onSelectZone={handleSelectZone}
+      />
+      
       {activeZone === null && <Brand />}
 
       {activeZone && (
         <>
           <ZoneHeader zone={activeZone} onSelectZone={handleSelectZone} onClose={handleClose} />
-          <ZonePanel
-            zone={activeZone}
-            openBubbleId={openBubbleId}
-            onOpenBubble={setOpenBubbleId}
-            onCloseBubble={() => setOpenBubbleId(null)}
-          />
+          {/* Calque qui défile au-dessus de l'île quand un pôle est ouvert */}
+          <div className="absolute inset-0 overflow-y-auto">
+            <ZonePanel
+              zone={activeZone}
+              openBubbleId={openBubbleId}
+              onOpenBubble={(bubbleId) => dispatch({ type: 'BUBBLE_OPENED', bubbleId })}
+              onCloseBubble={() => dispatch({ type: 'BUBBLE_CLOSED' })}
+            />
+          </div>
         </>
       )}
 
