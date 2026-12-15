@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ExtrudeGeometry, Shape } from 'three';
 import { Block } from './Block';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { Surfboard } from './Surfboard';
 import { Tube } from './Tube';
 
@@ -35,6 +36,8 @@ const ROOF_RUN = WIDTH / 2 + OVERHANG;
 const ROOF_LENGTH = ROOF_RUN / Math.cos(SLOPE);
 const BACK = -DEPTH / 2 + THICK;
 const SURVIVAL = '/models/survival';
+
+preloadModels(`${SURVIVAL}/barrel.glb`, `${SURVIVAL}/box-large.glb`, `${SURVIVAL}/box.glb`);
 
 // Bidons de l'étagère : [couleur, position le long du mur].
 const CANS: [string, number][] = [

@@ -44,6 +44,11 @@ function splashAt(clipTime: number) {
 export const SLAM_AT = splashAt(ARMS_HIT);
 export const HOIST_AT = splashAt(ARMS_LIFT);
 export const HOIST_TIME = 0.8;
+/**
+ * La pancarte est levée : l'entrée est finie. Avant cet instant, les clics sur le bateau ne comptent pas pour
+ * renvoyer la chose au fond (voir takeSounding).
+ */
+export const SHOWN_AT = HOIST_AT + HOIST_TIME;
 /** Le fondu vers l'animation d'attente. */
 export const REST_AT = splashAt(ARMS_END - 0.6);
 export const REST_BLEND = 0.6;

@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { isPreloaded, sharedKitTexture } from './modelCache';
 
 type Vec3 = [number, number, number];
 
@@ -30,6 +31,11 @@ interface ModelProps {
 export function Model({ url, position = [0, 0, 0], rotation = 0, height, castShadow = true }: ModelProps) {
   const { scene } = useGLTF(url);
 
+  // Développement : un modèle oublié dans preloadModels ne part qu'au dernier moment et retarde l'île.
+  useEffect(() => {
+    if (import.meta.env.DEV && !isPreloaded(url)) console.warn(`Modèle non préchargé (voir modelCache.ts) : ${url}`);
+  }, [url]);
+
   // Valeur dérivée : un clone préparé une fois par modèle.
   // Les mutations portent sur des objets créés ici même : le rendu reste pur (ch. 7).
   const { object, scale } = useMemo(() => {
@@ -43,8 +49,13 @@ export function Model({ url, position = [0, 0, 0], rotation = 0, height, castSha
       material.metalness = 0;
       material.roughness = 0.85;
       if (material.name in RECOLOR) material.color.set(RECOLOR[material.name]);
-      // Les modèles d'un même dossier partagent une seule image de couleurs : <StaticBatch> les regroupe.
-      if (material.map) material.userData.atlas = url.slice(0, url.lastIndexOf('/'));
+      // Les modèles d'un même dossier partagent une seule image de couleurs : une seule copie pour tout le kit,
+      // et <StaticBatch> les regroupe.
+      if (material.map) {
+        const kit = url.slice(0, url.lastIndexOf('/'));
+        material.map = sharedKitTexture(kit, material.map);
+        material.userData.atlas = kit;
+      }
       child.material = material;
     });
     const size = new Box3().setFromObject(clone).getSize(new Vector3());

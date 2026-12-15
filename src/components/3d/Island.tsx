@@ -1,4 +1,3 @@
-import { useGLTF } from '@react-three/drei';
 import { ZONE_LAYOUT } from './zoneLayout';
 import type { Zone } from '../../types/zone';
 import { heightAt, HILL } from './utils/terrain';
@@ -6,17 +5,18 @@ import { Agency } from './Agency';
 import { BeachSpot } from './BeachSpot';
 import { Campfire } from './Campfire';
 import { CyberStation } from './CyberStation';
-import { DigSite } from './DigSite';
 import { Garage } from './Garage';
 import { GroundDetails } from './GroundDetails';
 import { Jetty } from './Jetty';
 import { LampPost } from './LampPost';
 import { Lighthouse } from './Lighthouse';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { Motorcycle } from './Motorcycle';
 import { StaticBatch } from './StaticBatch';
 import { Surfboard } from './Surfboard';
 import { Terrain } from './Terrain';
+import { WorkoutArea } from './WorkoutArea';
 import { ZoneHitbox } from './ZoneHitbox';
 
 type Vec3 = [number, number, number];
@@ -58,7 +58,9 @@ const CODACUT = ZONE_LAYOUT.codacut.facing;
 // --- Pôle Perso : garage, plage, ponton et phare -----------------------------
 const GARAGE: [number, number] = [2.3, 0.2];
 const PERSO = ZONE_LAYOUT.perso.facing;
-const BIKE = offset(...GARAGE, PERSO, 1.14, 0.18);
+// La moto est garée sur le seuil en béton devant la porte (voir Garage.tsx : posé 0,02 sous le sol, dessus à +0,037).
+const BIKE = offset(...GARAGE, PERSO, 0.95, 0.15);
+const BIKE_Y = heightAt(...GARAGE) - 0.02 + 0.037;
 
 /** Un point de l'île donné par son angle (degrés) et sa distance au centre. */
 function polar(angle: number, radius: number): [number, number] {
@@ -177,10 +179,14 @@ const ROCKS: Decoration[] = [
   { url: `${NATURE}/stone_smallA.glb`, x: -4.3, z: 3.1, height: 0.13 },
 ];
 
-const ALL_URLS = [...TREES, ...SMALL_PLANTS, ...ROCKS].map((item) => item.url);
-
-// Préchargement au chargement du module, hors du rendu.
-for (const url of new Set(ALL_URLS)) useGLTF.preload(url);
+// Préchargement au chargement du module, hors du rendu : tous les modèles de ce fichier partent en même temps.
+preloadModels(
+  ...[...TREES, ...SMALL_PLANTS, ...ROCKS].map((item) => item.url),
+  `${NATURE}/sign.glb`,
+  `${SURVIVAL}/signpost.glb`,
+  `${FURNITURE}/bench.glb`,
+  `${NATURE}/canoe.glb`,
+);
 
 /** L'île complète : sol, décor et zones cliquables. */
 export function Island({ activeZone, onSelectZone }: IslandProps) {
@@ -201,9 +207,9 @@ export function Island({ activeZone, onSelectZone }: IslandProps) {
       <Terrain />
       <GroundDetails />
       <StaticBatch>
-        {/* QG CodaCut : l'agence et sa terrasse, puis le chantier de fouilles */}
+        {/* QG CodaCut : l'agence et sa terrasse. À côté, l'aire de musculation (simple décor, non cliquable) */}
         <Agency position={onGround(...AGENCY)} rotation={CODACUT} />
-        <DigSite position={onGround(-1.05, 2.65, -0.01)} rotation={0.35} />
+        <WorkoutArea position={onGround(-1.05, 2.65, -0.01)} rotation={0.35} />
         <Model url={`${NATURE}/sign.glb`} position={onGround(-0.6, 1.25, -0.02)} rotation={-0.4} height={0.3} />
 
         {/* Le carrefour au centre de l'île : poteau indicateur, banc et lampadaire */}
@@ -222,7 +228,8 @@ export function Island({ activeZone, onSelectZone }: IslandProps) {
 
         {/* Pôle Perso : le garage et la moto, la plage, le ponton, le phare sur son cap */}
         <Garage position={onGround(...GARAGE, -0.02)} rotation={PERSO} />
-        <Motorcycle position={onGround(...BIKE, 0.035)} rotation={PERSO + 0.3} scale={0.86} />
+        {/* De trois quarts avant gauche face à la caméra, comme sur la photo : côté béquille visible */}
+        <Motorcycle position={[BIKE[0], BIKE_Y, BIKE[1]]} rotation={PERSO + Math.PI + 0.45} scale={0.86} />
         <Surfboard position={onGround(2.56, 2.2, -0.1)} rotation={0.6} lean={0.2} roll={0.12} />
         {/* Le canoë tiré au sec, juste au-dessus de la ligne d'eau */}
         <Model url={`${NATURE}/canoe.glb`} position={onGround(3.49, 2.57, 0.015)} rotation={2.45} height={0.13} />
@@ -242,7 +249,6 @@ export function Island({ activeZone, onSelectZone }: IslandProps) {
         position={onGround(...ZONE_LAYOUT.codacut.center)}
         size={[2.5, 1.7, 3.1]}
         rotation={CODACUT}
-        extras={[{ position: onGround(-1.05, 2.65), size: [1.6, 0.6, 1.25], rotation: 0.35 }]}
         labelHeight={2.0}
         ringRadius={1.85}
         isActive={activeZone === 'codacut'}

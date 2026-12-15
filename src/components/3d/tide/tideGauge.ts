@@ -3,6 +3,7 @@
 // Les noms parlent de marée pour ne pas gâcher la surprise à qui survole le code.
 // Tout tient dans ce dossier : le reste du site n'en connaît que deux lignes (Scene.tsx et CameraRig.tsx).
 import { useSyncExternalStore } from 'react';
+import { score, SHOWN_AT } from './tideTable';
 
 /** Nombre de clics à faire sur le bateau. */
 const SOUNDINGS = 3;
@@ -43,6 +44,13 @@ export function useTidePhase() {
   return useSyncExternalStore(subscribe, readTidePhase);
 }
 
+/** La marée monte : le déroulé de l'entrée repart de zéro (sinon il garderait l'instant où la précédente a fini). */
+function riseTide() {
+  score.time = 0;
+  score.sink = -1;
+  setPhase('rising');
+}
+
 /** La marée redescend : la chose replonge, puis le beau temps revient. */
 export function ebbTide() {
   if (phase !== 'rising') return;
@@ -59,15 +67,23 @@ export function settleTide() {
 }
 
 /**
- * Un clic sur le bateau. Au troisième, la marée monte ; si elle est déjà haute, elle redescend.
- * Renvoie où on en est : 1, 2, puis 3 au clic qui déclenche.
+ * Un clic sur le bateau. Au troisième, la marée monte ; une fois la chose sortie et sa pancarte levée,
+ * trois nouveaux clics la renvoient au fond.
+ * Renvoie la force de la touche : 1, 2, puis 3 au clic qui déclenche (3 aussi pendant l'entrée).
  */
 export function takeSounding() {
+  // Pendant l'entrée, les clics en trop ne comptent pas. On clique souvent plus de trois fois, surtout la première
+  // fois, quand la chose met un moment à se charger : au sixième clic, elle repartait avant même d'être sortie,
+  // et on ne voyait que la nuit tomber et la caméra reculer.
+  if (phase === 'rising' && score.time < SHOWN_AT) {
+    count = 0;
+    return SOUNDINGS;
+  }
   count += 1;
   if (count < SOUNDINGS) return count;
   count = 0;
   if (phase === 'calm') {
-    setPhase('rising');
+    riseTide();
   } else {
     ebbTide();
   }
@@ -123,7 +139,7 @@ if (import.meta.env.DEV) {
   window.__tide = {
     rise: () => {
       if (phase !== 'calm') return;
-      setPhase('rising');
+      riseTide();
     },
     ebb: ebbTide,
     gauge: tide,

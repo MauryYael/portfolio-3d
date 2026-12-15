@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import type { WebGLProgramParametersWithUniforms } from 'three';
 import { ambientTime } from './utils/motion';
 import { heightAt } from './utils/terrain';
-import { waveHeight } from './utils/waves';
+import { WAVE_GLSL } from './utils/waves';
 
 const SEGMENTS = 144;
 /** L'eau cachée sous l'île n'est pas dessinée. */
@@ -73,30 +74,44 @@ function createOceanGeometry() {
   return geometry;
 }
 
+/** L'heure de la houle, lue par le programme de la carte graphique qui soulève la mer. */
+const waveTime = { value: 0 };
+
+/**
+ * Soulève chaque sommet de la mer à la hauteur de la houle (utils/waves.ts), sur la carte graphique.
+ * Fait en JavaScript, ce calcul coûtait 2 ms par image sur un ordinateur (bien plus sur un téléphone) :
+ * près de 9 000 sommets à recalculer, puis à renvoyer à la carte graphique, à chaque image.
+ */
+function raiseSwell(shader: WebGLProgramParametersWithUniforms) {
+  shader.uniforms.waveTime = waveTime;
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>\n${WAVE_GLSL}`)
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y = waveHeight(transformed.xz);');
+}
+
 /**
  * Océan low-poly qui remplit l'écran autour de l'île.
- * Les vagues sont animées dans useFrame, sans passer par le state :
- * un setState à chaque image provoquerait 60 rendus React par seconde.
+ * Les vagues sont calculées par la carte graphique (raiseSwell) : ici, on ne fait qu'avancer l'heure,
+ * dans useFrame et sans passer par le state (un setState à chaque image provoquerait 60 rendus React par seconde).
  */
 export function Ocean() {
-  const meshRef = useRef<Mesh>(null);
   const geometry = useMemo(() => createOceanGeometry(), []);
 
   useFrame(({ clock }) => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const positions = mesh.geometry.attributes.position;
-    const time = ambientTime(clock);
-    for (let i = 0; i < positions.count; i++) {
-      positions.setY(i, waveHeight(positions.getX(i), positions.getZ(i), time));
-    }
-    positions.needsUpdate = true;
+    waveTime.value = ambientTime(clock);
   });
 
   return (
     <>
-      <mesh ref={meshRef} geometry={geometry} receiveShadow>
-        <meshStandardMaterial vertexColors flatShading roughness={0.35} metalness={0} transparent />
+      <mesh geometry={geometry} receiveShadow>
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.35}
+          metalness={0}
+          transparent
+          onBeforeCompile={raiseSwell}
+        />
       </mesh>
       {/* Plancher marin : le terrain de l'île plonge dessous, on ne voit donc jamais son bord */}
       <mesh position={[0, -2.7, 0]} rotation-x={-Math.PI / 2}>

@@ -1,7 +1,8 @@
 // EASTER EGG (hors évaluation, réalisé avec Claude), voir tideGauge.ts.
 // Le « courant de fond » : en vrai, le kraken. Un modèle articulé qui joue ses propres animations :
 // il rôde la tête au ras de l'eau puis jaillit (Movement), dresse ses bras et les abat sur la mer (Splash),
-// reste là en les remuant (Idle), puis plonge (Submerge). Le déroulé est réglé dans tideTable.ts.
+// reste là en les remuant, chaque bras à son rythme (Idle), puis plonge (Submerge).
+// Le déroulé est réglé dans tideTable.ts.
 // Au bout d'un bras, il brandit une pancarte (Semaphore.tsx).
 // Modèle : « The Kraken » de Fabian van Dorst, Sketchfab, licence CC BY 4.0 (voir public/models/CREDITS.txt).
 import { useEffect, useMemo, useRef } from 'react';
@@ -18,7 +19,7 @@ import {
   PropertyBinding,
   Vector3,
 } from 'three';
-import type { AnimationAction, Object3D } from 'three';
+import type { AnimationAction, KeyframeTrack, Object3D } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { prefersReducedMotion } from '../utils/motion';
 import { Semaphore } from './Semaphore';
@@ -55,8 +56,49 @@ const DIVE_END = 2.9;
 /** Durée des fondus entre deux animations, en secondes. */
 const BLEND = 0.6;
 
+// « Idle », les bras qui remuent, est un aller-retour : sa seconde moitié rejoue la première à l'envers, et elle
+// repart d'un coup sec à chaque boucle. Jouée telle quelle, on dirait une vidéo passée à l'endroit puis à l'envers.
+// On ne se sert donc que de la première moitié, et on s'y promène en douceur : deux balancements lents et mêlés,
+// qui ne retombent jamais ensemble. La vitesse s'annule à chaque demi-tour, et les demi-tours ne se font jamais
+// au même endroit. Pour chaque balancement : sa part (le total fait 1), puis sa durée en secondes.
+// Des durées plus longues donnent des bras plus lents.
+const SWAY = [
+  [0.62, 8.6],
+  [0.38, 5.3],
+];
+
+// Dans « Idle », tous les bras bougent ensemble, ce qui aide à voir l'aller-retour. Chaque bras la joue donc
+// pour son compte : en avance sur les autres (jusqu'à SPREAD secondes) et un peu plus ou moins vite (PACE).
+// Le bras qui tient la pancarte garde le rythme d'origine : c'est lui qu'on regarde quand elle sort de l'eau.
+const SPREAD = 9.7;
+const PACE = [0.85, 1.15];
+
+/** Un bras (ou le corps) et sa façon de jouer « Idle ». */
+interface Limb {
+  action: AnimationAction;
+  shift: number;
+  pace: number;
+}
+
+/** Où en est « Idle » (de 0 à 1 sur sa première moitié) quand elle remue les bras depuis `since` secondes. */
+function sway(since: number) {
+  let swing = 0;
+  for (const [share, period] of SWAY) swing += share * Math.cos((since * Math.PI * 2) / period);
+  return (1 - swing) / 2;
+}
+
 /** L'os du bout du bras qui tient la pancarte (les noms du modèle sont en néerlandais : « rechts », à droite). */
 const SIGN_ARM = 'rechts_2_2_7_0521';
+
+/**
+ * L'os d'où partent les huit bras et le corps : en remontant un bras, le premier à avoir plusieurs enfants.
+ * On le cherche ainsi plutôt que par son nom, que le chargement du modèle numérote à sa façon.
+ */
+function findHub(tip: Object3D) {
+  let hub: Object3D | null = tip;
+  while (hub && hub.children.length < 2) hub = hub.parent;
+  return hub;
+}
 
 type Mode = 'posed' | 'still' | 'played';
 
@@ -90,13 +132,36 @@ function prepare(scene: Object3D, clips: AnimationClip[]) {
 
   const mixer = new AnimationMixer(model);
   const actions: Record<string, AnimationAction> = {};
+  const limbs: Limb[] = [];
+  const signArm = model.getObjectByName(SIGN_ARM) ?? model;
+  const hub = findHub(signArm);
   for (const clip of clips) {
     const tracks = clip.tracks.filter(
       (track) => model.getObjectByName(PropertyBinding.parseTrackName(track.name).nodeName) !== undefined,
     );
     actions[clip.name] = mixer.clipAction(new AnimationClip(clip.name, clip.duration, tracks));
+    if (clip.name !== 'Idle') continue;
+
+    // « Idle » est aussi découpée membre par membre : à chacun les pistes des os de sa chaîne.
+    const shares = new Map<Object3D | undefined, KeyframeTrack[]>();
+    for (const track of tracks) {
+      let limb = model.getObjectByName(PropertyBinding.parseTrackName(track.name).nodeName);
+      while (limb && limb.parent !== hub) limb = limb.parent ?? undefined;
+      shares.set(limb, [...(shares.get(limb) ?? []), track]);
+    }
+    let index = 0;
+    for (const [limb, share] of shares) {
+      index += 1;
+      // Le nombre d'or étale les décalages : deux bras voisins ne se retrouvent jamais proches.
+      const steady = limb === undefined || limb.getObjectByName(SIGN_ARM) !== undefined;
+      limbs.push({
+        action: mixer.clipAction(new AnimationClip(`${clip.name}:${index}`, clip.duration, share)),
+        shift: steady ? 0 : ((index * 0.618) % 1) * SPREAD,
+        pace: steady ? 1 : MathUtils.lerp(PACE[0], PACE[1], (index * 0.382 + 0.3) % 1),
+      });
+    }
   }
-  return { model, mixer, actions, signArm: model.getObjectByName(SIGN_ARM) ?? model };
+  return { model, mixer, actions, limbs, signArm };
 }
 
 /** Place une animation à un instant précis, avec le poids qu'elle a dans le mélange. */
@@ -111,7 +176,7 @@ function cue(action: AnimationAction, time: number, weight: number) {
  * l'image précédente, on peut donc sauter n'importe où dans le temps.
  * `sink` compte les secondes depuis qu'elle replonge (-1 sinon).
  */
-function conduct(actions: Record<string, AnimationAction>, time: number, sink: number) {
+function conduct(actions: Record<string, AnimationAction>, limbs: Limb[], time: number, sink: number) {
   const toArms = ease(time, ARMS_AT, ARMS_BLEND);
   const toRest = ease(time, REST_AT, REST_BLEND);
   // Si elle n'a pas encore jailli, elle s'enfonce comme elle est venue : pas de plongeon.
@@ -130,9 +195,11 @@ function conduct(actions: Record<string, AnimationAction>, time: number, sink: n
   const striking = MathUtils.clamp(ARMS_FROM + (time - ARMS_AT) * ARMS_SPEED, ARMS_FROM, ARMS_END - 0.001);
   cue(actions.Splash, striking, toArms * (1 - toRest) * (1 - dive));
 
-  // Puis elle reste là, en remuant les bras.
-  const idle = actions.Idle;
-  cue(idle, Math.max(0, time - REST_AT) % idle.getClip().duration, toRest * (1 - dive));
+  // Puis elle reste là, en remuant les bras, sans à-coup (voir SWAY) et chacun à son rythme (voir SPREAD).
+  const since = Math.max(0, time - REST_AT);
+  for (const { action, shift, pace } of limbs) {
+    cue(action, sway(since * pace + shift) * (action.getClip().duration / 2), toRest * (1 - dive));
+  }
 
   cue(actions.Submerge, MathUtils.clamp(sink, 0, DIVE_END), dive);
 }
@@ -153,7 +220,7 @@ const grip = new Vector3();
 
 export function Undertow() {
   const { scene, animations } = useGLTF(URL);
-  const { model, mixer, actions, signArm } = useMemo(() => prepare(scene, animations), [scene, animations]);
+  const { model, mixer, actions, limbs, signArm } = useMemo(() => prepare(scene, animations), [scene, animations]);
   const mode = useRef<Mode | null>(null);
   const signRef = useRef<Group>(null);
 
@@ -182,7 +249,7 @@ export function Undertow() {
       actions.Idle.setEffectiveTimeScale(1).setEffectiveWeight(1).play();
       mixer.update(0);
     } else {
-      conduct(actions, score.time, score.sink);
+      conduct(actions, limbs, score.time, score.sink);
       mixer.update(0);
     }
 

@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Group, IcosahedronGeometry, Mesh, MeshStandardMaterial } from 'three';
 import { ambientTime } from './utils/motion';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { Tube } from './Tube';
 
 type Vec3 = [number, number, number];
@@ -12,6 +13,8 @@ interface CampfireProps {
 }
 
 const NATURE = '/models/nature';
+
+preloadModels(`${NATURE}/campfire_stones.glb`, `${NATURE}/log.glb`);
 const LOG = '#7d573b';
 /** Les bûches posées en faisceau : angle autour du foyer. */
 const LOG_ANGLES = [0.3, 2.4, 4.5];

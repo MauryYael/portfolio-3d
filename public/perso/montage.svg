@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Illustration provisoire : une table de montage vidéo">
+  <rect width="800" height="600" fill="#141b26"/>
+  <rect x="40" y="36" width="470" height="264" rx="14" fill="#0b1118" stroke="#263244" stroke-width="2"/>
+  <path d="M40 240 L170 150 L250 205 L350 120 L510 230 V286 a14 14 0 0 1 -14 14 H54 a14 14 0 0 1 -14 -14Z" fill="#0d6f8f"/>
+  <circle cx="420" cy="100" r="30" fill="#ffd28a"/>
+  <circle cx="275" cy="168" r="34" fill="#ffffff" opacity=".9"/>
+  <path d="M264 150 L296 168 L264 186Z" fill="#141b26"/>
+  <rect x="540" y="36" width="220" height="264" rx="14" fill="#1b2533"/>
+  <g fill="#2c3a4e"><rect x="560" y="60" width="180" height="50" rx="8"/><rect x="560" y="122" width="180" height="50" rx="8"/><rect x="560" y="184" width="180" height="50" rx="8"/></g>
+  <g fill="#0496ec"><rect x="570" y="70" width="46" height="30" rx="5"/><rect x="570" y="132" width="46" height="30" rx="5" fill="#f08a24"/><rect x="570" y="194" width="46" height="30" rx="5" fill="#12a594"/></g>
+  <g fill="#52627a"><rect x="628" y="74" width="96" height="8" rx="4"/><rect x="628" y="90" width="60" height="6" rx="3"/><rect x="628" y="136" width="96" height="8" rx="4"/><rect x="628" y="152" width="60" height="6" rx="3"/><rect x="628" y="198" width="96" height="8" rx="4"/><rect x="628" y="214" width="60" height="6" rx="3"/></g>
+  <rect x="40" y="330" width="720" height="234" rx="14" fill="#1b2533"/>
+  <g fill="#52627a" font-family="monospace" font-size="15"><text x="58" y="364">00:00</text><text x="238" y="364">00:10</text><text x="418" y="364">00:20</text><text x="598" y="364">00:30</text></g>
+  <g fill="#263244"><rect x="56" y="380" width="688" height="46" rx="8"/><rect x="56" y="436" width="688" height="46" rx="8"/><rect x="56" y="492" width="688" height="46" rx="8"/></g>
+  <g>
+    <rect x="62" y="386" width="170" height="34" rx="6" fill="#0270e1"/><rect x="238" y="386" width="120" height="34" rx="6" fill="#0496ec"/><rect x="364" y="386" width="210" height="34" rx="6" fill="#0270e1"/><rect x="580" y="386" width="120" height="34" rx="6" fill="#0496ec"/>
+    <rect x="120" y="442" width="240" height="34" rx="6" fill="#f08a24"/><rect x="420" y="442" width="180" height="34" rx="6" fill="#f2b630"/>
+    <rect x="62" y="498" width="610" height="34" rx="6" fill="#12a594"/>
+  </g>
+  <path d="M70 515 q10 -16 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#0b5f58" stroke-width="3"/>
+  <rect x="396" y="370" width="4" height="182" fill="#ff5f57"/><path d="M386 366 h24 l-12 16Z" fill="#ff5f57"/>
+</svg>

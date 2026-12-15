@@ -14,16 +14,16 @@ Seule une sélection des modèles a été gardée. Les dossiers city/, water/ et
 contiennent la texture colormap.png que leurs modèles référencent.
 
 Ajouts du 13/12/2026 (refonte de l'île) :
-- nature/ : rochers gris (stone_*), statues du chantier de fouilles, palmiers,
+- nature/ : rochers gris (stone_*), statues (plus affichées depuis le 15/12/2026), palmiers,
   pins, souches, champignons, fleurs, herbes, rondins, canoë, pierres du feu de camp.
-- survival/ : fût, caisses, seau, pelle, pioche, poteau indicateur.
+- survival/ : fût, caisses, seau, pelle et pioche (plus affichées depuis le 15/12/2026), poteau indicateur.
 
 Construits en code dans src/components/3d/ (aucun modèle téléchargé) :
 le terrain de l'île et ses détails au sol (touffes d'herbe, fleurs, galets),
 le Pôle Études (bâtiment, coupole, antennes, parabole, serveurs, drapeau),
 le garage, la moto, les planches de surf, le phare et son faisceau, le ponton,
 la terrasse du QG (auvent, parasols, chevalet, caméra sur trépied), l'enseigne,
-le chantier de fouilles (fosse, clôture), le coin de plage, le feu de camp et sa fumée,
+l'aire de musculation (banc, haltères, barre de traction), le coin de plage, le feu de camp et sa fumée,
 les lampadaires, le ciel, les nuages, les mouettes, l'écume, les sillages des bateaux
 et les éclats de soleil sur la mer.
 

@@ -9,6 +9,7 @@ import { Group, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { ambientTime, prefersReducedMotion } from '../utils/motion';
 import { waveHeight } from '../utils/waves';
 import { Model } from '../Model';
+import { preloadModels } from '../modelCache';
 import { readTidePhase, takeSounding, tide, tideBerth, useTidePhase } from './tideGauge';
 
 const SpringTide = lazy(() => import('./SpringTide'));
@@ -20,6 +21,9 @@ const BERTH = 8.3;
 /** Le bateau longe le rivage, la poupe et la canne tournées vers le phare. */
 const HEADING = Math.PI / 2;
 const HULL_HEIGHT = 0.72;
+/** Le bateau est toujours affiché : il se télécharge avec le reste de l'île (le kraken, lui, attend le déclencheur). */
+const HULL = '/models/water/boat-fishing-small.glb';
+preloadModels(HULL);
 /** Dans le repère du bateau : le pied et le bout de la canne. */
 const ROD_FOOT = new Vector3(0.05, 0.27, -0.3);
 const ROD_TIP = new Vector3(0.05, 1.02, -1.0);
@@ -112,7 +116,7 @@ export function TideWatch({ enabled }: TideWatchProps) {
       <group ref={dockRef}>
         <group ref={boatRef} position={[0, 0, BERTH]} rotation-y={HEADING}>
           <Suspense fallback={null}>
-            <Model url="/models/water/boat-fishing-small.glb" height={HULL_HEIGHT} />
+            <Model url={HULL} height={HULL_HEIGHT} />
           </Suspense>
           {/* La canne : épaisse et claire, pour se voir de loin sur l'eau. */}
           <mesh position={ROD_MIDDLE} quaternion={ROD_TILT} castShadow>

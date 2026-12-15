@@ -5,7 +5,8 @@
 import { useRef } from 'react';
 import { useTexture } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Group } from 'three';
+import { Group, MathUtils } from 'three';
+import type { WebGLProgramParametersWithUniforms } from 'three';
 import { prefersReducedMotion } from '../utils/motion';
 import { tide } from './tideGauge';
 import { HOIST_AT, HOIST_TIME, score } from './tideTable';
@@ -23,6 +24,35 @@ const HEIGHT = 3.2;
 const MARGIN = 0.07;
 /** Hauteur du milieu de l'affiche au-dessus de la poignée. */
 const RISE = 2.0;
+
+/**
+ * De combien la pancarte est comptée plus près de la caméra qu'elle ne l'est (voir bringForward).
+ * Mesuré : vu de face, un bras passe au plus à 1,5 devant elle. Plus grand, elle se verrait à travers le corps
+ * de la chose quand on tourne autour.
+ */
+const LIFT = 2.4;
+const lift = { value: 0 };
+
+/**
+ * Fait passer la pancarte devant les bras qui remuent autour d'elle. Elle est dessinée au même endroit, mais
+ * comptée comme plus proche de la caméra au moment de décider ce qui cache quoi : un bras qui passe juste devant
+ * elle semble passer derrière. Ce qui est vraiment loin devant elle (l'île, par exemple) la cache toujours.
+ */
+function bringForward(shader: WebGLProgramParametersWithUniforms) {
+  shader.uniforms.tideLift = lift;
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+      uniform float tideLift;`,
+    )
+    .replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 tideNearer = projectionMatrix * (mvPosition + vec4(0.0, 0.0, min(tideLift, -0.5 * mvPosition.z), 0.0));
+      gl_Position.z = tideNearer.z / tideNearer.w * gl_Position.w;`,
+    );
+}
 
 /** De 0 à 1, en dépassant un peu avant de se poser : la pancarte jaillit puis se cale. */
 function spring(x: number) {
@@ -47,6 +77,8 @@ export function Semaphore() {
     const hoist = still ? 1 : spring((score.time - HOIST_AT) / HOIST_TIME);
     board.visible = hoist > 0.002;
     board.scale.setScalar(Math.max(hoist, 0.002));
+    // Tant qu'elle sort de l'eau, elle reste à sa vraie place : sinon on la verrait à travers la mer.
+    lift.value = LIFT * MathUtils.clamp(hoist, 0, 1);
     board.rotation.x = -0.22 + sway * 0.05 * Math.sin(tide.clock * 1.1);
     board.rotation.z = sway * 0.09 * Math.sin(tide.clock * 0.8 + 0.6);
   });
@@ -60,7 +92,13 @@ export function Semaphore() {
       <group position={[0, RISE, 0]}>
         <mesh>
           <boxGeometry args={[WIDTH + MARGIN * 2, HEIGHT + MARGIN * 2, 0.07]} />
-          <meshStandardMaterial color="#c9a878" roughness={0.95} emissive="#c9a878" emissiveIntensity={0.22} />
+          <meshStandardMaterial
+            color="#c9a878"
+            roughness={0.95}
+            emissive="#c9a878"
+            emissiveIntensity={0.22}
+            onBeforeCompile={bringForward}
+          />
         </mesh>
         <mesh position={[0, 0, 0.04]}>
           <planeGeometry args={[WIDTH, HEIGHT]} />
@@ -71,6 +109,7 @@ export function Semaphore() {
             emissive="#ffffff"
             emissiveIntensity={0.42}
             roughness={0.95}
+            onBeforeCompile={bringForward}
           />
         </mesh>
       </group>

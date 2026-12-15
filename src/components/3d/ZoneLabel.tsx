@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { Html } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { ZONE_INFO } from '../../data/zones';
 import type { Zone } from '../../types/zone';
 import { ZONE_LAYOUT } from './zoneLayout';
@@ -22,9 +24,15 @@ interface ZoneLabelProps {
 export function ZoneLabel({ zone, position, isHighlighted, showCallToAction, isHidden }: ZoneLabelProps) {
   const { title, subtitle } = ZONE_INFO[zone];
   const { bgClass, textClass } = ZONE_LAYOUT[zone];
+  const gl = useThree((state) => state.gl);
+  // L'étiquette s'accroche toujours au même élément : le cadre de la scène.
+  // Sans cela, <Html> l'accroche d'abord au cadre, puis, dès que la scène écoute la souris, à un autre élément,
+  // et la recrée au passage. Quand l'île est prête dès la première image (page ouverte en arrière-plan, modèles
+  // déjà arrivés), cette recréation tombe au milieu d'un rendu de React et l'étiquette pouvait disparaître.
+  const portal = useMemo(() => ({ current: gl.domElement.parentElement ?? document.body }), [gl]);
 
   return (
-    <Html position={position} center zIndexRange={[10, 0]} className="pointer-events-none select-none">
+    <Html position={position} center zIndexRange={[10, 0]} portal={portal} className="pointer-events-none select-none">
       <div
         className={`clay flex flex-col items-center rounded-2xl px-3 py-1.5 text-center whitespace-nowrap transition duration-300 md:px-4 md:py-2 ${
           isHighlighted ? 'scale-110' : 'scale-100'

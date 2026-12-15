@@ -6,6 +6,7 @@ import { waveHeight } from './utils/waves';
 import { Block } from './Block';
 import { LampPost } from './LampPost';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { Tube } from './Tube';
 
 type Vec3 = [number, number, number];
@@ -32,6 +33,11 @@ const BOAT_REST = -0.03;
 const ROPE_END: Vec3 = [0.14, 0.005, -0.1];
 const ROPE_REACH = Math.hypot(ROPE_END[0], ROPE_END[2]);
 const boatPlace = new Vector3();
+
+const BUCKET = '/models/survival/bucket.glb';
+const BARREL = '/models/survival/barrel.glb';
+const BOAT = '/models/water/boat-row-small.glb';
+preloadModels(BUCKET, BARREL, BOAT);
 
 // Pieux : [x, z]. Deux rangées le long de l'allée, puis les quatre coins de la tête.
 const POSTS: [number, number][] = [
@@ -100,8 +106,8 @@ export function Jetty({ position, rotation }: JettyProps) {
         <torusGeometry args={[0.07, 0.024, 6, 14]} />
         <meshStandardMaterial color="#e8791a" roughness={0.6} flatShading />
       </mesh>
-      <Model url="/models/survival/bucket.glb" position={[-0.16, DECK + 0.013, LENGTH - 0.22]} height={0.1} />
-      <Model url="/models/survival/barrel.glb" position={[0.36, DECK + 0.013, HEAD_START + 0.16]} height={0.2} />
+      <Model url={BUCKET} position={[-0.16, DECK + 0.013, LENGTH - 0.22]} height={0.1} />
+      <Model url={BARREL} position={[0.36, DECK + 0.013, HEAD_START + 0.16]} height={0.2} />
 
       {/* La barque et son amarre */}
       <mesh position={[0.52, DECK + 0.09, LENGTH - 0.04]} rotation-x={Math.PI / 2}>
@@ -130,7 +136,7 @@ export function Jetty({ position, rotation }: JettyProps) {
         </group>
       </group>
       <group ref={boatRef} position={[0.84, BOAT_REST, LENGTH - 0.42]} userData={{ dynamic: true }}>
-        <Model url="/models/water/boat-row-small.glb" rotation={0.12} height={0.2} />
+        <Model url={BOAT} rotation={0.12} height={0.2} />
       </group>
     </group>
   );

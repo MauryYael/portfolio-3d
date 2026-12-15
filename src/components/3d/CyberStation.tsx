@@ -10,6 +10,7 @@ import { Block } from './Block';
 import { Flag } from './Flag';
 import { GlowScreen } from './GlowScreen';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { SatelliteDish } from './SatelliteDish';
 import { ServerRack } from './ServerRack';
 
@@ -24,6 +25,9 @@ const WALL = '#e4ded1';
 const TRIM = '#626a77';
 const GLASS = '#7cc0e8';
 const METAL = '#9aa3ae';
+
+const BENCH = '/models/furniture/bench.glb';
+preloadModels(BENCH);
 
 // Repères verticaux du bâtiment (le sol de la dalle est à y = 0.05).
 const FLOOR = 0.05;
@@ -233,7 +237,7 @@ export function CyberStation({ position, rotation }: CyberStationProps) {
       ))}
 
       {/* Devant le bâtiment : un banc, et le drapeau orange du pôle */}
-      <Model url="/models/furniture/bench.glb" position={[BUILDING_X - 0.42, FLOOR, 0.58]} height={0.16} />
+      <Model url={BENCH} position={[BUILDING_X - 0.42, FLOOR, 0.58]} height={0.16} />
       <Flag position={[-1.03, FLOOR, 0.72]} height={1.1} color="#e8791a" wind={2.85} />
     </group>
   );

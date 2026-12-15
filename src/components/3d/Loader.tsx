@@ -1,19 +1,33 @@
+import { useState } from 'react';
 import { useProgress } from '@react-three/drei';
+
+interface LoaderProps {
+  /** L'île est entière à l'écran (voir SceneReady) : c'est le seul signal de fin. */
+  isReady: boolean;
+}
+
+/** Part de la barre donnée aux téléchargements. Le reste, c'est la carte graphique qui prépare l'île. */
+const DOWNLOAD_SHARE = 0.9;
 
 /**
  * Écran de chargement des modèles 3D, monté par Scene à côté du Canvas.
  * useProgress lit le gestionnaire de chargement de three.js : il marche hors du Canvas.
- * Il s'efface en fondu une fois tout chargé, puis laisse passer les clics (inert).
+ * Il se retire en fondu quand Scene annonce l'île prête (SceneReady), puis laisse passer les clics (inert).
  */
-export function Loader() {
-  const { active, progress } = useProgress();
-  // Valeur dérivée : pas de state en plus (ch. 4).
-  const isDone = !active && progress === 100;
+export function Loader({ isReady }: LoaderProps) {
+  const { progress } = useProgress();
+  // La barre ne recule jamais. Un modèle qui arrive annonce parfois un fichier de plus (son image de couleurs) :
+  // le total grandit et le pourcentage brut redescend un instant. On garde le plus haut atteint
+  // (information tirée des rendus précédents : mise à jour pendant le rendu, ch. 4).
+  const [peak, setPeak] = useState(0);
+  if (progress > peak) setPeak(progress);
+  const shown = isReady ? 100 : Math.round(Math.max(peak, progress) * DOWNLOAD_SHARE);
+  const isDone = isReady;
 
   return (
     <div
       inert={isDone}
-      className={`absolute inset-0 z-30 grid place-items-center bg-gradient-to-b from-[#c4e8f2] to-[#3aa3c9] transition-opacity delay-300 duration-700 ${
+      className={`absolute inset-0 z-30 grid place-items-center bg-gradient-to-b from-[#c4e8f2] to-[#3aa3c9] transition-opacity delay-100 duration-700 ${
         isDone ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
@@ -28,8 +42,8 @@ export function Loader() {
         </svg>
         <div className="w-full">
           <p className="font-display text-lg font-semibold text-ink">L’île sort de l’eau…</p>
-          <progress className="progress progress-primary mt-3 h-2.5 w-full" value={progress} max={100} />
-          <p className="mt-1 text-xs font-bold text-ink/50">{Math.round(progress)} %</p>
+          <progress className="progress progress-primary mt-3 h-2.5 w-full" value={shown} max={100} />
+          <p className="mt-1 text-xs font-bold text-ink/50">{shown} %</p>
         </div>
       </div>
     </div>

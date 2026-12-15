@@ -1,8 +1,8 @@
 // EASTER EGG (hors évaluation, réalisé avec Claude), voir tideGauge.ts.
 // La « grande marée » : le ciel se couvre, la mer noircit, et quelque chose sort de l'eau à côté de l'île.
 // Ce fichier règle le temps qu'il fait et le déroulé ; la chose elle-même est dans Undertow.tsx.
-// Rien n'est modifié dans les autres fichiers de la scène : les lumières, le ciel et la mer sont retrouvés ici,
-// assombris, puis remis exactement comme avant.
+// Rien n'est modifié dans les autres fichiers de la scène : les lumières, le ciel, la mer et les nuages sont
+// retrouvés ici, assombris ou dissipés, puis remis exactement comme avant.
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
@@ -17,6 +17,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   RingGeometry,
+  Vector3,
 } from 'three';
 import type { Scene } from 'three';
 import { ambientTime, prefersReducedMotion } from '../utils/motion';
@@ -28,6 +29,9 @@ import { Undertow } from './Undertow';
 
 // Le temps qu'il fait, en secondes. L'entrée de la chose, elle, est réglée dans tideTable.ts.
 const DARKEN_TIME = 3;
+/** Les nuages se dissipent dès que la nuit tombe : le ciel est vide quand la chose montre sa tête. */
+const CLOUDS_OFF = 0.2;
+const CLOUDS_TIME = 1.7;
 /** Les éclairs calés sur l'entrée : un lointain pour annoncer, un quand elle jaillit, un quand ses bras s'abattent. */
 const BOLTS = [1, BURST_AT + 0.05, SLAM_AT];
 /** La secousse de l'image quand les bras s'abattent : durée, ampleur en pixels, et de combien l'image grossit. */
@@ -77,6 +81,8 @@ interface Weather {
   sea: MeshStandardMaterial | null;
   clouds: MeshStandardMaterial | null;
   cloudsFrom: number;
+  /** Chaque nuage du ciel, pour les dissiper un par un. */
+  cloudBank: Mesh[];
   foams: { material: MeshBasicMaterial; from: Color }[];
 }
 
@@ -106,6 +112,7 @@ function readWeather(scene: Scene): Weather {
     sea: null,
     clouds: null,
     cloudsFrom: 0,
+    cloudBank: [],
     foams: [],
   };
   if (found.background) found.backgroundFrom.copy(found.background);
@@ -124,6 +131,10 @@ function readWeather(scene: Scene): Weather {
       found.sunFrom.color.copy(object.color);
     } else if (object instanceof Mesh) {
       const material: unknown = object.material;
+      // Tous les nuages partagent le même matériau : c'est à sa lueur qu'on les reconnaît, un par un.
+      if (material instanceof MeshStandardMaterial && material.emissive.getHex() === CLOUD_GLOW) {
+        found.cloudBank.push(object);
+      }
       if (seen.has(material)) return;
       seen.add(material);
       if (material instanceof MeshBasicMaterial) {
@@ -145,8 +156,38 @@ function readWeather(scene: Scene): Weather {
   return found;
 }
 
-/** Règle le temps : `level` va du beau temps (0) à la nuit d'orage (1), `bolt` est l'éclat d'un éclair. */
-function paintWeather(found: Weather, level: number, bolt: number) {
+const CLOUD_AT = new Vector3();
+const CLOUD_SIZE = new Vector3();
+
+/**
+ * Dissipe les nuages : `bare` va de 0 (ils sont là) à 1 (ciel vide). Chacun part un peu après le précédent,
+ * en rétrécissant et en montant. Clouds.tsx continue de régler leur place et leur taille : on dessine seulement
+ * le nuage plus petit à partir de ces valeurs, sans les modifier.
+ */
+function sweepClouds(found: Weather, bare: number) {
+  const count = found.cloudBank.length;
+  found.cloudBank.forEach((cloud, index) => {
+    // Revenu à zéro : three recalcule de nouveau la place du nuage tout seul, comme avant.
+    cloud.matrixAutoUpdate = bare <= 0;
+    if (bare <= 0) {
+      cloud.visible = true;
+      return;
+    }
+    const lag = (((index * 5) % count) / count) * 0.35;
+    const left = 1 - MathUtils.smoothstep(bare, lag, lag + 0.65);
+    cloud.visible = left > 0.001;
+    CLOUD_AT.copy(cloud.position);
+    CLOUD_AT.y += 1.4 * (1 - left);
+    cloud.matrix.compose(CLOUD_AT, cloud.quaternion, CLOUD_SIZE.copy(cloud.scale).multiplyScalar(left));
+    cloud.matrixWorldNeedsUpdate = true;
+  });
+}
+
+/**
+ * Règle le temps : `level` va du beau temps (0) à la nuit d'orage (1), `bolt` est l'éclat d'un éclair,
+ * `bare` dit où en sont les nuages (0 : tous là, 1 : ciel vide).
+ */
+function paintWeather(found: Weather, level: number, bolt: number, bare: number) {
   found.background
     ?.copy(found.backgroundFrom)
     .lerp(NIGHT, level)
@@ -168,6 +209,7 @@ function paintWeather(found: Weather, level: number, bolt: number) {
   found.sea?.color.copy(WHITE).lerp(INK, level);
   if (found.clouds) found.clouds.emissiveIntensity = found.cloudsFrom * (1 - 0.85 * level);
   for (const foam of found.foams) foam.material.color.copy(foam.from).lerp(FOAM_DIM, level);
+  sweepClouds(found, bare);
 }
 
 /** Plus court chemin entre deux angles. */
@@ -217,13 +259,16 @@ export default function SpringTide() {
       if (frame) frame.style.transform = '';
       frame = null;
       // Quoi qu'il arrive, le beau temps est rétabli en partant.
-      if (weather) paintWeather(weather, 0, 0);
+      if (weather) paintWeather(weather, 0, 0, 0);
       weather = null;
     };
   }, [gl]);
 
   useFrame((state, delta) => {
     const { scene, camera, size, clock } = state;
+    // Sans carte graphique, l'île n'est redessinée qu'à la demande (voir RestWhenIdle) : tant que la marée est haute,
+    // on demande l'image suivante.
+    state.invalidate();
     const line = timeline.current;
     const still = prefersReducedMotion();
     line.time += Math.min(delta, 0.1);
@@ -242,10 +287,12 @@ export default function SpringTide() {
     let level = line.ebbAt < 0 ? 1 : 0;
     /** Elle est là (1) ou repartie au fond (0). */
     let afloat = level;
+    /** Le ciel a perdu ses nuages (1) ou les a retrouvés (0). */
+    let bare = level;
     if (!still) {
-      level =
-        MathUtils.smoothstep(time, 0, DARKEN_TIME) *
-        (1 - MathUtils.smoothstep(sinking, CLEAR_START, CLEAR_START + CLEAR_TIME));
+      const clearing = 1 - MathUtils.smoothstep(sinking, CLEAR_START, CLEAR_START + CLEAR_TIME);
+      level = MathUtils.smoothstep(time, 0, DARKEN_TIME) * clearing;
+      bare = MathUtils.smoothstep(time, CLOUDS_OFF, CLOUDS_OFF + CLOUDS_TIME) * clearing;
       afloat = 1 - MathUtils.smootherstep(sinking, 0, SINK_TIME);
     }
     /** L'approche, du large jusqu'à l'île ; puis la tête qui affleure ; puis le corps dressé hors de l'eau. */
@@ -272,7 +319,7 @@ export default function SpringTide() {
     }
 
     weather ??= readWeather(scene);
-    paintWeather(weather, level, bolt * level);
+    paintWeather(weather, level, bolt * level, bare);
     if (veil) veil.style.opacity = String(level);
 
     // Quand les bras s'abattent, l'image tremble un instant. Elle grossit un peu en même temps, et ne bouge jamais
@@ -339,7 +386,7 @@ export default function SpringTide() {
 
     // La chose a replongé et le temps s'est levé : on remet tout en ordre.
     if (line.ebbAt >= 0 && (still || sinking > CLEAR_START + CLEAR_TIME + 0.1)) {
-      paintWeather(weather, 0, 0);
+      paintWeather(weather, 0, 0, 0);
       weather = null;
       settleTide();
     }

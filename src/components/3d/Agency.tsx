@@ -3,6 +3,7 @@ import { Block } from './Block';
 import { FilmCamera } from './FilmCamera';
 import { LampPost } from './LampPost';
 import { Model } from './Model';
+import { preloadModels } from './modelCache';
 import { Parasol } from './Parasol';
 import { ShopSign } from './ShopSign';
 
@@ -17,6 +18,15 @@ interface AgencyProps {
 const CITY = '/models/city';
 const FURNITURE = '/models/furniture';
 const NATURE = '/models/nature';
+
+preloadModels(
+  `${CITY}/building-e.glb`,
+  `${FURNITURE}/chair.glb`,
+  `${FURNITURE}/laptop.glb`,
+  `${FURNITURE}/pottedPlant.glb`,
+  `${NATURE}/flower_yellowB.glb`,
+  `${NATURE}/plant_bushSmall.glb`,
+);
 
 const WOODS = ['#b98a5e', '#a97c52', '#c2946a'];
 const DARK_WOOD = '#7d573b';
