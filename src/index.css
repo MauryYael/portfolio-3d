@@ -1099,3 +1099,257 @@ li:nth-child(3n) > .orb .orb-disc {
     transform: none;
   }
 }
+
+/* ================================================================== */
+/* Écran de chargement « L'île émerge » (Loader.tsx, copie dans        */
+/* index.html) : ciel en haut, mer en bas, l'île monte à la ligne      */
+/* d'horizon selon --p (de 0 à 1). Tout ce qui bouge passe par         */
+/* transform ou opacity : la carte graphique s'en charge seule.        */
+
+.loader {
+  --horizon: 61%;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: linear-gradient(#dcf3fa 0%, #b4e2f1 45%, #9fd8ea 61%);
+  transition: opacity 0.7s 0.1s;
+}
+
+/* La copie de index.html reste cachée tant que cette feuille de styles n'est pas arrivée. */
+#root > .loader {
+  visibility: visible;
+}
+
+.loader.is-done {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.loader-sun {
+  position: absolute;
+  top: 9%;
+  right: 14%;
+  width: 9rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0 22%, rgb(255 246 214 / 0.55) 34%, rgb(255 246 214 / 0) 68%);
+}
+
+.loader-cloud {
+  position: absolute;
+  top: 20%;
+  left: 12%;
+  width: 6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: #ffffff;
+  opacity: 0.9;
+  box-shadow:
+    1.4rem -0.8rem 0 0.15rem #ffffff,
+    3.2rem -0.3rem 0 -0.1rem #ffffff;
+  animation: loader-drift 26s ease-in-out infinite alternate;
+}
+
+.loader-cloud-2 {
+  top: 32%;
+  left: auto;
+  right: 22%;
+  width: 4.5rem;
+  opacity: 0.7;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes loader-drift {
+  from {
+    transform: translateX(-1.5rem);
+  }
+  to {
+    transform: translateX(1.5rem);
+  }
+}
+
+/* Tout ce qui dépasse sous la ligne d'horizon est caché : l'île sort de l'eau. */
+.loader-above {
+  position: absolute;
+  inset: 0 0 calc(100% - var(--horizon)) 0;
+  overflow: hidden;
+}
+
+.loader-island {
+  position: absolute;
+  left: 50%;
+  bottom: -0.6rem;
+  /* Assez grande pour remplir l'écran, sans monter jusqu'au logo sur un écran bas. */
+  width: min(84vw, 44rem, calc((61vh - 6.5rem) * 1.9));
+  height: auto;
+  translate: -50% 0;
+  /* À 0 %, le haut du phare et le drapeau dépassent déjà de l'eau. */
+  transform: translateY(calc((1 - var(--p, 0)) * 66%));
+  transition: transform 0.6s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+.loader-sea {
+  position: absolute;
+  inset: var(--horizon) 0 0 0;
+  background: linear-gradient(#3aa3c9 0%, #2a87ad 30%, #1d6c8f 60%, #165a78 100%);
+}
+
+/* Deux crêtes de vague qui glissent en sens contraire. Elles débordent de 480 px
+   (un multiple de leurs motifs) et glissent par transform, sans rien redessiner. */
+.loader-sea::before,
+.loader-sea::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: calc(100% + 480px);
+  background-repeat: repeat-x;
+}
+
+.loader-sea::before {
+  top: -1.25rem;
+  height: 1.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20' viewBox='0 0 160 20'%3E%3Cpath d='M0 12 Q 40 2 80 12 T 160 12 V 20 H 0 Z' fill='%238fd0e6'/%3E%3C/svg%3E");
+  background-size: 160px 20px;
+  animation: loader-waves 7s linear infinite reverse;
+}
+
+.loader-sea::after {
+  top: -0.85rem;
+  height: 0.9rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M0 8 Q 30 1 60 8 T 120 8 V 14 H 0 Z' fill='%233aa3c9'/%3E%3Cpath d='M0 8 Q 30 1 60 8 T 120 8' fill='none' stroke='%23e9f8fc' stroke-width='1.6' stroke-opacity='.75'/%3E%3C/svg%3E");
+  background-size: 120px 14px;
+  animation: loader-waves 4s linear infinite;
+}
+
+@keyframes loader-waves {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-480px);
+  }
+}
+
+.loader-brand {
+  position: absolute;
+  top: 1.4rem;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.1rem 0.5rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--color-base-100);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.9),
+    inset 0 -4px 0 rgb(16 35 42 / 0.07),
+    0 1px 2px rgb(30 60 80 / 0.12),
+    0 18px 40px -16px rgb(20 60 85 / 0.45);
+  white-space: nowrap;
+}
+
+.loader-brand img {
+  height: 2.25rem;
+  width: auto;
+}
+
+.loader-brand > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.loader-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #16264a;
+}
+
+.loader-name span {
+  color: var(--color-codacut);
+}
+
+.loader-sub {
+  font-size: 0.75rem;
+  color: rgb(16 35 42 / 0.7);
+}
+
+/* Le texte se pose sur la partie sombre de la mer : blanc, contraste de 5:1 et plus. */
+.loader-info {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  translate: -50% 0;
+  text-align: center;
+  color: #ffffff;
+}
+
+.loader-percent {
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgb(8 40 60 / 0.35);
+}
+
+.loader-percent span {
+  font-size: 0.5em;
+  opacity: 0.85;
+}
+
+.loader-caption {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.92);
+}
+
+.loader-track {
+  width: 11rem;
+  height: 0.3rem;
+  margin: 0.8rem auto 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.loader-track span {
+  display: block;
+  height: 100%;
+  background: #ffffff;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 0.4s ease-out;
+}
+
+@media (max-width: 640px) {
+  .loader {
+    --horizon: 59%;
+  }
+
+  .loader-island {
+    width: 92vw;
+  }
+
+  .loader-sun {
+    width: 6rem;
+    right: 8%;
+  }
+
+  .loader-percent {
+    font-size: 2.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-cloud,
+  .loader-sea::before,
+  .loader-sea::after {
+    animation: none;
+  }
+}
