@@ -18,7 +18,7 @@ export function ZonePanel({ zone, openBubbleId, onOpenBubble, onCloseBubble }: Z
   const openBubble = bubbles.find((bubble) => bubble.id === openBubbleId)
 
   return (
-    <div data-zone={zone} className="flex flex-col items-center gap-6 px-4 py-24">
+    <div data-zone={zone} data-detail={openBubble !== undefined} className="pole-view">
       <ul className="constellation">
         {bubbles.map((bubble) => (
           <li key={bubble.id}>

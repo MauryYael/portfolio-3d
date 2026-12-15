@@ -28,7 +28,7 @@ export function ZoneHeader({ zone, onSelectZone, onClose }: ZoneHeaderProps) {
           key={other}
           type="button"
           onClick={() => onSelectZone(other)}
-          className="rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap text-ink/70 hover:bg-base-200"
+          className="hidden rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap text-ink/70 hover:bg-base-200 md:block"
         >
           {ZONE_INFO[other].shortTitle}
         </button>

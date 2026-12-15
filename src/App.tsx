@@ -60,15 +60,12 @@ export default function App() {
       {activeZone && (
         <>
           <ZoneHeader zone={activeZone} onSelectZone={handleSelectZone} onClose={handleClose} />
-          {/* Calque qui défile au-dessus de l'île quand un pôle est ouvert */}
-          <div className="absolute inset-0 overflow-y-auto">
-            <ZonePanel
-              zone={activeZone}
-              openBubbleId={openBubbleId}
-              onOpenBubble={(bubbleId) => dispatch({ type: 'BUBBLE_OPENED', bubbleId })}
-              onCloseBubble={() => dispatch({ type: 'BUBBLE_CLOSED' })}
-            />
-          </div>
+          <ZonePanel
+            zone={activeZone}
+            openBubbleId={openBubbleId}
+            onOpenBubble={(bubbleId) => dispatch({ type: 'BUBBLE_OPENED', bubbleId })}
+            onCloseBubble={() => dispatch({ type: 'BUBBLE_CLOSED' })}
+          />
         </>
       )}
 
