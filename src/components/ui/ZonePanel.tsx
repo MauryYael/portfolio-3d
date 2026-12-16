@@ -13,9 +13,7 @@ interface ZonePanelProps {
   onCloseBubble: () => void;
 }
 
-// affiche les 3 pôles, seul celui ouvert a isOpen à true
 export function ZonePanel({ activeZone, detail, onSelectZone, onClose, onOpenBubble, onCloseBubble }: ZonePanelProps) {
-  // je regroupe les 4 fonctions pour les passer d'un coup avec {...actions}
   const actions = { onSelectZone, onClose, onOpenBubble, onCloseBubble };
 
   return (

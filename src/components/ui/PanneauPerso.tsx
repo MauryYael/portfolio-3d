@@ -7,7 +7,6 @@ import { FicheMontage } from './fiches/FicheMontage';
 import { FichePassion } from './fiches/FichePassion';
 import { FocusLayout } from './FocusLayout';
 
-// pôle perso : moto et surf = même fiche FichePassion avec des données différentes
 export function PanneauPerso({
   isOpen,
   detail,
