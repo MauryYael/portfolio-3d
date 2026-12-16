@@ -4,13 +4,9 @@ type Vec3 = [number, number, number];
 
 interface SurfboardProps {
   position: Vec3;
-  /** Orientation autour de la verticale. */
   rotation?: number;
-  /** Planche debout : inclinaison vers l'arrière (pour l'appuyer contre un mur). */
   lean?: number;
-  /** Planche debout : léger penché sur le côté. */
   roll?: number;
-  /** Planche couchée à plat sur le sol. */
   flat?: boolean;
   length?: number;
   color?: string;
@@ -19,7 +15,6 @@ interface SurfboardProps {
 
 const THICKNESS = 0.03;
 
-/** Le contour d'une planche (nez en haut), extrudé avec un petit arrondi. Longueur 1, largeur 0,3. */
 function createBoardGeometry() {
   const outline = new Shape();
   outline.moveTo(0, 0.5);
@@ -40,10 +35,8 @@ function createBoardGeometry() {
   return geometry;
 }
 
-// Une seule géométrie partagée par toutes les planches, créée au chargement du module.
 const BOARD_GEOMETRY = createBoardGeometry();
 
-/** Planche de surf (maquette) : plantée dans le sable, appuyée contre un mur ou couchée. */
 export function Surfboard({
   position,
   rotation = 0,
@@ -57,12 +50,10 @@ export function Surfboard({
   return (
     <group position={position} rotation-y={rotation}>
       <group rotation-x={flat ? -Math.PI / 2 : -lean} rotation-z={roll}>
-        {/* Le pivot est au talon de la planche : elle tourne autour de son point d'appui */}
         <group position={[0, flat ? 0 : length / 2, flat ? 0.03 : 0]} scale={[length, length, 1]}>
           <mesh geometry={BOARD_GEOMETRY} castShadow receiveShadow>
             <meshStandardMaterial color={color} roughness={0.55} />
           </mesh>
-          {/* Latte centrale et bande de couleur près du nez */}
           <mesh>
             <boxGeometry args={[0.028, 0.93, THICKNESS + 0.018]} />
             <meshStandardMaterial color={stripe} roughness={0.55} />
@@ -71,7 +62,6 @@ export function Surfboard({
             <boxGeometry args={[0.235, 0.05, THICKNESS + 0.017]} />
             <meshStandardMaterial color={stripe} roughness={0.55} />
           </mesh>
-          {/* Dérives, sous la planche */}
           {[-0.07, 0, 0.07].map((x) => (
             <mesh
               key={x}

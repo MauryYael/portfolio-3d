@@ -1,6 +1,5 @@
 import { TIMELINE } from '../../../data/etudes';
 
-/** Mon parcours, du plus récent au plus ancien. */
 export function FicheParcours() {
   return (
     <ol className="relative ml-2 space-y-5 border-l-2 border-white/80 pl-6">

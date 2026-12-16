@@ -11,25 +11,16 @@ interface FocusLayoutProps {
   zone: Zone;
   isOpen: boolean;
   bubbles: BubbleData[];
-  /** La fiche du pôle : `null` tant qu'aucune bulle n'a été ouverte. */
   detail: DetailState | null;
-  /** Titre de la fiche quand un élément précis est ouvert (un projet). Par défaut : le nom de la bulle. */
   ficheTitle?: string;
   onOpenBubble: (bubbleId: string, itemId?: string | null) => void;
   onCloseBubble: () => void;
   onClose: () => void;
   onSelectZone: (zone: Zone) => void;
-  /** Le contenu de la fiche ouverte. */
   children: ReactNode;
 }
 
-/**
- * La vue rapprochée d'un pôle :
- * - la bulle-titre en haut (ZoneHeader) ;
- * - la constellation de bulles rondes autour du bâtiment ;
- * - la fiche, qui s'ouvre au clic sur une bulle pendant que les autres se rangent en pastilles.
- * Toujours montée pour que la sortie s'anime ; fermée, elle devient inerte.
- */
+// bulle-titre + bulles + fiche
 export function FocusLayout({
   zone,
   isOpen,
@@ -46,7 +37,6 @@ export function FocusLayout({
   const titleId = `focus-title-${zone}`;
   const ficheTitleId = `fiche-title-${zone}`;
 
-  // Valeurs dérivées du state reçu : rien n'est stocké ici (ch. 4).
   const isDetailOpen = isOpen && detail !== null && detail.isOpen;
   const currentIndex = bubbles.findIndex((bubble) => bubble.id === detail?.bubbleId);
   const currentBubble = currentIndex === -1 ? null : bubbles[currentIndex];
@@ -76,6 +66,7 @@ export function FocusLayout({
       <ZoneHeader zone={zone} onSelectZone={onSelectZone} onClose={onClose} />
 
       <div className="constellation">
+        {/* une Orb par bulle du pôle */}
         {bubbles.map((bubble, index) => (
           <Orb
             key={bubble.id}

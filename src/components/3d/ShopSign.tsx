@@ -5,14 +5,10 @@ import { Tube } from './Tube';
 type Vec3 = [number, number, number];
 
 interface ShopSignProps {
-  /** Centre du panneau. */
   position: Vec3;
   rotation: number;
-  /** Largeur du panneau : la hauteur suit les proportions du logo. */
   width?: number;
-  /** Hauteur des pieds sous le panneau, pour le poser sur un toit. 0 : pas de pieds. */
   legs?: number;
-  /** Le logo est aussi affiché au dos : l'enseigne se lit des deux côtés de l'île. */
   doubleSided?: boolean;
 }
 
@@ -20,11 +16,6 @@ const SIGN_TEXTURE = '/brand/codacut-sign.webp';
 const BLUE = '#0270e1';
 const STEEL = '#4b5361';
 
-/**
- * L'enseigne du QG : le vrai logo CodaCut sur un panneau blanc cerclé de bleu,
- * porté par deux pieds quand il est posé sur un toit.
- * useTexture est un custom hook de Drei : il suspend le rendu pendant le chargement de l'image.
- */
 export function ShopSign({ position, rotation, width = 1.12, legs = 0, doubleSided = false }: ShopSignProps) {
   const texture = useTexture(SIGN_TEXTURE, (loaded) => {
     loaded.colorSpace = SRGBColorSpace;

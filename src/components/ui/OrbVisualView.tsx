@@ -6,11 +6,6 @@ interface OrbVisualViewProps {
   visual: OrbVisual;
 }
 
-/**
- * Le contenu du disque d'une bulle, calque par calque.
- * Une photo passe sous la lentille de verre ; un logo ou une icône se posent dessus.
- * Les images sont décoratives (alt vide) : le nom de la bulle est écrit juste en dessous.
- */
 export function OrbVisualView({ visual }: OrbVisualViewProps) {
   if (visual.kind === 'photo') {
     return (

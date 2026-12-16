@@ -17,20 +17,16 @@ const CREAM = '#f4f1e8';
 const RUBBER = '#cc7352';
 const CURB = '#efe6d2';
 
-/** Le dessus du sol de sport : tout le matériel est posé à cette hauteur. */
 const FLOOR = 0.04;
 
-// La barre de traction : ses deux poteaux (x), sa profondeur (z) et sa hauteur.
 const PULL_POSTS = [-0.54, -0.1];
 const PULL_Z = -0.28;
 const PULL_HEIGHT = 0.56;
 
-// Le banc de développé couché : son axe (x), la hauteur de la barre et sa profondeur (z).
 const BENCH_X = 0.3;
 const BAR_HEIGHT = 0.285;
 const BAR_Z = -0.085;
 
-// Le râtelier d'haltères : son milieu (x, z) et la hauteur de ses deux étagères.
 const RACK: [number, number] = [-0.36, 0.22];
 const SHELVES = [FLOOR + 0.05, FLOOR + 0.125];
 const RACK_SPOTS = [-0.12, 0, 0.12];
@@ -40,15 +36,12 @@ const RACK_COLORS = [
 ];
 
 interface DumbbellProps {
-  /** Le milieu de la poignée. */
   position: Vec3;
-  /** Tourne l'haltère à plat. À zéro, sa poignée suit l'axe x. */
   rotation?: number;
   size?: number;
   color: string;
 }
 
-/** Un haltère court : une poignée et deux têtes. Posé au sol, son milieu est à la hauteur du rayon d'une tête. */
 function Dumbbell({ position, rotation = 0, size = 1, color }: DumbbellProps) {
   const half = 0.046 * size;
   const head = 0.026 * size;
@@ -69,11 +62,9 @@ function Dumbbell({ position, rotation = 0, size = 1, color }: DumbbellProps) {
   );
 }
 
-/** Petite aire de musculation en plein air : banc et sa barre, râtelier d'haltères, barre de traction. */
 export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
   return (
     <group position={position} rotation-y={rotation}>
-      {/* Le sol de sport, sa bordure claire (épaisse : elle rattrape la pente) et son liseré blanc */}
       <Block size={[1.38, 0.14, 1.02]} position={[0, -0.04, 0]} color={CURB} />
       <Block size={[1.28, 0.04, 0.92]} position={[0, FLOOR - 0.02, 0]} color={RUBBER} />
       {[-0.4, 0.4].map((z) => (
@@ -83,7 +74,6 @@ export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
         <Block key={x} size={[0.014, 0.012, 0.814]} position={[x, FLOOR, 0]} color={CREAM} />
       ))}
 
-      {/* La barre de traction : deux poteaux sur leur platine, la barre et ses deux prises */}
       {PULL_POSTS.map((x) => (
         <group key={x}>
           <Block size={[0.075, 0.012, 0.075]} position={[x, FLOOR + 0.006, PULL_Z]} color={DARK_IRON} />
@@ -107,7 +97,6 @@ export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
         />
       ))}
 
-      {/* Le banc : assise rembourrée, longeron, deux pieds */}
       <Block size={[0.09, 0.028, 0.32]} position={[BENCH_X, 0.118, 0.06]} color={PAD} />
       <Block size={[0.03, 0.02, 0.3]} position={[BENCH_X, 0.094, 0.06]} color={IRON} />
       {[-0.07, 0.19].map((z) => (
@@ -117,7 +106,6 @@ export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
         </group>
       ))}
 
-      {/* Ses deux montants, et la barre chargée posée dessus */}
       {[-1, 1].map((side) => (
         <group key={side}>
           <Block size={[0.02, 0.27, 0.02]} position={[BENCH_X + side * 0.115, FLOOR + 0.135, -0.1]} color={IRON} />
@@ -152,7 +140,6 @@ export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
         segments={6}
       />
 
-      {/* Le râtelier : deux flasques, deux étagères, trois haltères sur chacune */}
       {[-1, 1].map((side) => (
         <Block
           key={side}
@@ -179,7 +166,6 @@ export function WorkoutArea({ position, rotation }: WorkoutAreaProps) {
         </group>
       ))}
 
-      {/* Au sol : un tapis, une kettlebell, deux haltères laissés près du banc, une gourde */}
       <Block size={[0.17, 0.01, 0.36]} position={[0.02, FLOOR + 0.005, 0.1]} color="#58b8ab" />
       <mesh position={[0.02, FLOOR + 0.046, 0.2]} castShadow>
         <sphereGeometry args={[0.036, 10, 8]} />

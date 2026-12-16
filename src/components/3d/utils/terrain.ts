@@ -1,9 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 
-// Maquette uniquement : le vrai projet utilisera une île assemblée dans Blender.
-// Ce module est pur : mêmes entrées, même géométrie. Aucun composant ici.
-
-/** Rayon moyen du rivage (le contour réel ondule autour de cette valeur). */
 export const ISLAND_RADIUS = 5;
 export const GRASS_HEIGHT = 0.36;
 
@@ -16,10 +12,6 @@ const PATH_HALF_WIDTH = 0.22;
 type Vec2 = [number, number];
 type Point = [number, number, number];
 
-/**
- * Plateau du Pôle Études, à l'arrière de l'île. Le plateau est un rectangle
- * arrondi, aligné sur la dalle du bâtiment (même orientation que la zone).
- */
 export const HILL = {
   x: 0.35,
   z: -2.45,
@@ -32,19 +24,16 @@ export const HILL = {
   fall: 1.2,
 };
 
-// Direction de la plage (Pôle Perso), de la falaise (sous le Pôle Études) et du cap du phare.
 const BEACH_ANGLE = Math.atan2(2.4, 2.4);
 const CLIFF_ANGLE = Math.atan2(HILL.z, HILL.x);
 export const CAPE_ANGLE = -0.36;
 
-// Zones à garder plates pour poser les bâtiments.
 const PADS: { x: number; z: number; r: number }[] = [
   { x: -2.95, z: 1.05, r: 2.0 },
   { x: 2.45, z: 0.35, r: 1.35 },
   { x: -1.05, z: 2.65, r: 0.95 },
 ];
 
-// Chemins de terre : segments [départ, arrivée].
 const PATHS: [Vec2, Vec2][] = [
   [
     [0.25, 0.55],
@@ -114,7 +103,6 @@ function capeFactor(angle: number) {
   return Math.exp(-d * d);
 }
 
-/** Rayon de la ligne d'eau pour un angle donné : une crique côté plage, un cap sous le phare. */
 function coastRadius(angle: number) {
   return (
     4.72 +
@@ -127,36 +115,30 @@ function coastRadius(angle: number) {
   );
 }
 
-/** Largeur de la bande de sable : large côté plage, étroite ailleurs. */
 function sandWidth(angle: number) {
   return 0.42 + 0.85 * beachFactor(angle) + 0.1 * capeFactor(angle);
 }
 
-/** Distance (depuis la ligne d'eau) où l'herbe remplace le sable. */
 function sandEdge(angle: number) {
   const cliff = cliffFactor(angle);
   return (sandWidth(angle) + 0.14) * (1 - cliff) + 0.04 * cliff;
 }
 
-/** Fond marin : un haut-fond clair près du bord, puis le tombant. */
 function seabed(u: number) {
   return -(0.16 * u + 0.95 * Math.pow(Math.max(0, u - 0.9), 1.25));
 }
 
-/** Profil d'une côte en pente douce. `d` : distance à la ligne d'eau, positive vers l'intérieur. */
 function beachProfile(d: number, width: number) {
   if (d < 0) return seabed(-d);
   const sand = SAND_TOP * Math.pow(Math.min(1, d / width), 0.85);
   return sand + (GRASS_HEIGHT - SAND_TOP) * smoothstep(width - 0.05, width + 0.32, d);
 }
 
-/** Profil d'une côte à falaise : l'herbe va jusqu'au bord, puis ça tombe dans l'eau. */
 function cliffProfile(d: number) {
   if (d > -0.2) return GRASS_HEIGHT - (GRASS_HEIGHT + 0.42) * (1 - smoothstep(-0.2, 0.32, d));
   return -0.42 + seabed(-d - 0.2) * 1.15;
 }
 
-/** 1 sur le plateau de la colline, 0 au pied. */
 function hillFactor(x: number, z: number) {
   const dx = x - HILL.x;
   const dz = z - HILL.z;
@@ -185,7 +167,6 @@ export function pathDistance(x: number, z: number) {
   return best;
 }
 
-/** Hauteur du sol en (x, z). Sert aussi à poser les objets sur l'île. */
 export function heightAt(x: number, z: number) {
   const angle = Math.atan2(z, x);
   const d = coastRadius(angle) - Math.hypot(x, z);
@@ -194,11 +175,9 @@ export function heightAt(x: number, z: number) {
 
   let h = beachProfile(d, width) * (1 - cliff) + cliffProfile(d) * cliff;
 
-  // La colline s'arrête au bord : c'est elle qui donne sa hauteur à la falaise.
   const hill = hillFactor(x, z);
   h += HILL.height * hill * smoothstep(-0.15, 0.4, d);
 
-  // Relief doux de la prairie, effacé sous les bâtiments, les chemins et le plateau.
   const inland = smoothstep(width + 0.25, width + 1, d) * (1 - cliff) + smoothstep(0.3, 0.9, d) * cliff;
   const flatten = padMask(x, z) * smoothstep(0.05, 0.38, pathDistance(x, z)) * (1 - smoothstep(0.8, 1, hill));
   const noise =
@@ -207,14 +186,12 @@ export function heightAt(x: number, z: number) {
     0.025 * Math.sin(4.3 * x - 2.1 * z + 1.7);
   h += noise * inland * flatten;
 
-  // Petites dunes sur le sable sec.
   if (d > 0.12 && d < width) {
     h += 0.016 * Math.sin(3.1 * x + 1.3) * Math.cos(2.7 * z) * smoothstep(0.12, 0.4, d) * (1 - cliff);
   }
   return Math.max(h, SEA_FLOOR);
 }
 
-/** Pseudo-aléatoire déterministe : le rendu reste pur (ch. 7). */
 function hash(a: number, b: number) {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -234,7 +211,6 @@ const LAGOON = new Color('#7fcdbf');
 const DEEP = new Color('#4f9fb8');
 const ABYSS = new Color('#1f6f96');
 
-/** Couleur d'une face d'après sa position, sa pente (`normalY`) et un tirage stable. */
 function faceColor(x: number, y: number, z: number, normalY: number, seed: number) {
   const angle = Math.atan2(z, x);
   const d = coastRadius(angle) - Math.hypot(x, z);
@@ -257,23 +233,19 @@ function faceColor(x: number, y: number, z: number, normalY: number, seed: numbe
   return pick(GRASS, seed);
 }
 
-/** Champ nul sur la limite entre le sable et l'herbe. */
 function sandField(x: number, z: number) {
   const angle = Math.atan2(z, x);
   return coastRadius(angle) - Math.hypot(x, z) - sandEdge(angle);
 }
 
-/** Champ nul sur le bord des chemins. */
 function pathField(x: number, z: number) {
   return pathDistance(x, z) - PATH_HALF_WIDTH;
 }
 
 export type GroundKind = 'water' | 'rock' | 'sand' | 'path' | 'grass';
 
-/** Nature du sol en (x, z) : sert à semer les petits détails (herbes, galets) au bon endroit. */
 export function groundKind(x: number, z: number): GroundKind {
   if (heightAt(x, z) < 0.03) return 'water';
-  // Pente estimée par différences finies : les falaises restent nues.
   const step = 0.08;
   const slopeX = heightAt(x + step, z) - heightAt(x - step, z);
   const slopeZ = heightAt(x, z + step) - heightAt(x, z - step);
@@ -283,10 +255,6 @@ export function groundKind(x: number, z: number): GroundKind {
   return 'grass';
 }
 
-/**
- * Ramène un point sur la ligne où `field` s'annule s'il en est assez proche.
- * Les arêtes du maillage suivent alors la limite : plus de dents de scie.
- */
 function snapToLine(point: Vec2, field: (x: number, z: number) => number, reach: number): boolean {
   if (Math.abs(field(point[0], point[1])) > reach) return false;
   const step = 0.02;
@@ -303,12 +271,6 @@ function snapToLine(point: Vec2, field: (x: number, z: number) => number, reach:
   return true;
 }
 
-/**
- * Construit la géométrie low-poly de l'île : une grille de triangles presque
- * équilatéraux, légèrement décalés, qui couvre la terre puis le fond marin
- * jusque sous le plancher de l'océan (il n'y a donc plus de « jupe » visible).
- * Triangles non indexés : chaque face a sa propre couleur (aspect facetté).
- */
 export function createIslandGeometry() {
   const rowStep = (EDGE * Math.sqrt(3)) / 2;
   const rows = Math.ceil(GRID_RADIUS / rowStep);
@@ -339,7 +301,6 @@ export function createIslandGeometry() {
 
   function pushFace(a: Point | undefined, b: Point | undefined, c: Point | undefined) {
     if (!a || !b || !c) return;
-    // Normale de la face : sert à l'orienter vers le ciel et à repérer les pentes raides.
     const ux = b[0] - a[0];
     const uy = b[1] - a[1];
     const uz = b[2] - a[2];
@@ -383,7 +344,6 @@ export function createIslandGeometry() {
   return geometry;
 }
 
-/** Rayon du rivage (hauteur 0) pour chaque angle : sert à dessiner l'écume. */
 export function shoreRadius(angle: number) {
   let low = 2.5;
   let high = 7;
@@ -395,11 +355,6 @@ export function shoreRadius(angle: number) {
   return high;
 }
 
-/**
- * Anneau posé sur le relief, autour d'un point : chaque sommet suit la hauteur du terrain.
- * Sert à entourer une zone survolée sans que la pente ne coupe l'anneau.
- * Les coordonnées sont relatives au centre, lui-même au niveau du sol.
- */
 export function createGroundRing(centerX: number, centerZ: number, radius: number, width = 0.09, segments = 96) {
   const baseY = heightAt(centerX, centerZ);
   const positions: number[] = [];
@@ -410,7 +365,6 @@ export function createGroundRing(centerX: number, centerZ: number, radius: numbe
     for (const distance of [radius - width, radius]) {
       const x = Math.cos(angle) * distance;
       const z = Math.sin(angle) * distance;
-      // Jamais sous la surface de l'eau : l'anneau flotte au ras des vagues s'il dépasse la plage.
       const ground = Math.max(heightAt(centerX + x, centerZ + z), 0.02);
       positions.push(x, ground - baseY + 0.06, z);
     }

@@ -9,17 +9,13 @@ interface FlagProps {
   position: Vec3;
   height?: number;
   color: string;
-  /** Couleur de la bande du bas. */
   stripe?: string;
-  /** Direction du vent : l'angle vers lequel flotte le tissu. */
   wind?: number;
 }
 
-/** Un mât et son drapeau, qui bat doucement au vent. */
 export function Flag({ position, height = 1, color, stripe = '#fbf8f1', wind = -0.5 }: FlagProps) {
   const clothRef = useRef<Group>(null);
 
-  // Le tissu pivote autour du mât : mutation via la ref, hors du rendu (ch. 7).
   useFrame(({ clock }) => {
     if (clothRef.current) clothRef.current.rotation.y = wind + Math.sin(ambientTime(clock) * 1.6) * 0.22;
   });

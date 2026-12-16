@@ -2,28 +2,15 @@ import { useState, type CSSProperties, type TransitionEvent } from 'react';
 import { useProgress } from '@react-three/drei';
 
 interface LoaderProps {
-  /** L'île est entière à l'écran (voir SceneReady) : c'est le seul signal de fin. */
   isReady: boolean;
 }
 
-/** Part de la barre donnée aux téléchargements. Le reste, c'est la carte graphique qui prépare l'île. */
 const DOWNLOAD_SHARE = 0.9;
 
-/**
- * Écran de chargement « L'île émerge », monté par Scene à côté du Canvas : un ciel, une mer, et l'île qui monte hors de l'eau
- * au rythme du chargement. Les styles sont dans index.css (section « Écran de chargement »).
- * index.html en contient une copie à 0 %, affichée avant que le code de la 3D n'arrive :
- * garder les deux identiques.
- * useProgress lit le gestionnaire de chargement de three.js : il marche hors du Canvas.
- */
 export function Loader({ isReady }: LoaderProps) {
   const { progress } = useProgress();
-  // La barre ne recule jamais. Un modèle qui arrive annonce parfois un fichier de plus (son image de couleurs) :
-  // le total grandit et le pourcentage brut redescend un instant. On garde le plus haut atteint
-  // (information tirée des rendus précédents : mise à jour pendant le rendu, ch. 4).
   const [peak, setPeak] = useState(0);
   if (progress > peak) setPeak(progress);
-  // Une fois le fondu fini, l'écran quitte la page : ses vagues et ses nuages cessent de tourner pendant la visite.
   const [isGone, setIsGone] = useState(false);
   const shown = isReady ? 100 : Math.round(Math.max(peak, progress) * DOWNLOAD_SHARE);
 

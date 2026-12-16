@@ -1,6 +1,3 @@
-// EASTER EGG (hors évaluation, réalisé avec Claude), voir tideGauge.ts.
-// Les « embruns » : les gerbes d'eau et les ondes qui partent quand la chose jaillit, puis quand ses bras s'abattent.
-// Tout est calculé à partir de l'instant du choc : aucune particule à suivre d'une image à l'autre.
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { IcosahedronGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, RingGeometry } from 'three';
@@ -11,23 +8,17 @@ import { BURST_AT, SLAM_AT, score } from './tideTable';
 const GRAVITY = 17;
 
 interface Beat {
-  /** Instant du déroulé où le choc a lieu. */
   at: number;
-  /** Nombre de gouttes, et l'anneau d'où elles partent (rayons). */
   drops: number;
   from: number;
   to: number;
-  /** Vitesse vers le haut (mini, maxi) et vers l'extérieur (maxi). */
   up: [number, number];
   out: number;
-  /** L'onde sur l'eau : rayon de départ, rayon d'arrivée, durée. */
   wave: [number, number, number];
 }
 
 const BEATS: Beat[] = [
-  // Elle jaillit : une gerbe serrée et haute, autour du corps.
   { at: BURST_AT, drops: 30, from: 0.7, to: 1.9, up: [6.5, 11.5], out: 2.4, wave: [1.2, 7.5, 1.2] },
-  // Ses bras s'abattent : une couronne large et basse, là où ils claquent.
   { at: SLAM_AT, drops: 46, from: 2.2, to: 6.6, up: [4.5, 9], out: 2, wave: [2.6, 11.5, 1.4] },
 ];
 
@@ -41,7 +32,6 @@ interface Drop {
   delay: number;
 }
 
-/** Tirage au sort toujours identique : la gerbe a la même forme à chaque fois. */
 function scatter() {
   let seed = 20261214;
   const next = () => {
@@ -73,7 +63,6 @@ const spot = new Object3D();
 export function Spindrift() {
   const dropsRef = useRef<InstancedMesh>(null);
   const wavesRef = useRef<(Mesh | null)[]>([]);
-  /** L'heure réelle de chaque choc, une fois qu'il a eu lieu. */
   const struck = useRef<number[]>(BEATS.map(() => -1));
 
   useFrame(() => {
@@ -94,7 +83,6 @@ export function Spindrift() {
         const reach = drop.reach + drop.out * age;
         spot.position.set(Math.cos(drop.angle) * reach, height, Math.sin(drop.angle) * reach);
         spot.rotation.set(age * 5, age * 3 + index, 0);
-        // Chaque goutte grossit en partant, puis s'amenuise en retombant.
         spot.scale.setScalar(
           drop.size * Math.min(1, age * 10) * (1 - 0.45 * Math.min(1, (age * GRAVITY) / (2 * drop.up))),
         );

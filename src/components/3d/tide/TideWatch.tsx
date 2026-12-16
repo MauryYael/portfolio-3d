@@ -1,7 +1,3 @@
-// EASTER EGG (hors évaluation, réalisé avec Claude), voir tideGauge.ts.
-// Le « guetteur de marée » : en vrai, un petit bateau de pêcheur mouillé au large, du côté du phare,
-// avec sa canne et son bouchon. Trois clics dessus, et quelque chose mord.
-// Le reste de l'easter egg n'est téléchargé qu'à ce moment-là : un visiteur ordinaire ne charge que ce bateau.
 import { lazy, Suspense, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -14,23 +10,15 @@ import { readTidePhase, takeSounding, tide, tideBerth, useTidePhase } from './ti
 
 const SpringTide = lazy(() => import('./SpringTide'));
 
-// Tout est posé dans le repère du mouillage, que tideBerth fait tourner autour de l'île :
-// z s'éloigne de l'île, x longe le rivage (vers l'arrière de l'île).
-/** Distance au centre de l'île : entre la route du voilier (7,4) et celle de la vedette (9,2). */
 const BERTH = 8.3;
-/** Le bateau longe le rivage, la poupe et la canne tournées vers le phare. */
 const HEADING = Math.PI / 2;
 const HULL_HEIGHT = 0.72;
-/** Le bateau est toujours affiché : il se télécharge avec le reste de l'île (le kraken, lui, attend le déclencheur). */
 const HULL = '/models/water/boat-fishing-small.glb';
 preloadModels(HULL);
-/** Dans le repère du bateau : le pied et le bout de la canne. */
 const ROD_FOOT = new Vector3(0.05, 0.27, -0.3);
 const ROD_TIP = new Vector3(0.05, 1.02, -1.0);
-/** Dans le repère du mouillage : l'endroit où flotte le bouchon, derrière la poupe. */
 const FLOAT_X = -1.55;
 const FLOAT_Z = BERTH + 0.1;
-/** La zone cliquable englobe le bateau, la canne et le bouchon. */
 const REACH = 1.2;
 
 const UP = new Vector3(0, 1, 0);
@@ -38,7 +26,6 @@ const ROD_MIDDLE = ROD_FOOT.clone().add(ROD_TIP).multiplyScalar(0.5);
 const ROD_LENGTH = ROD_FOOT.distanceTo(ROD_TIP);
 const ROD_TILT = new Quaternion().setFromUnitVectors(UP, ROD_TIP.clone().sub(ROD_FOOT).normalize());
 
-// Au-delà de quelques pixels entre l'appui et le relâchement, c'était une rotation de l'île.
 const CLICK_TOLERANCE = 6;
 const RIPPLE_TIME = 900;
 
@@ -47,7 +34,6 @@ const hook = new Vector3();
 const span = new Vector3();
 
 interface TideWatchProps {
-  /** Vue d'ensemble seulement : pendant la visite d'un pôle, le bateau ne réagit pas. */
   enabled: boolean;
 }
 
@@ -58,7 +44,6 @@ export function TideWatch({ enabled }: TideWatchProps) {
   const floatRef = useRef<Group>(null);
   const lineRef = useRef<Mesh>(null);
   const rippleRef = useRef<Mesh>(null);
-  /** La dernière touche : son instant, et sa force (elle grandit à chaque clic). */
   const bite = useRef({ at: -10000, strength: 0 });
 
   useFrame(({ clock, size }) => {
@@ -70,26 +55,21 @@ export function TideWatch({ enabled }: TideWatchProps) {
     if (!dock || !boat || !float || !line || !ripple) return;
     const t = ambientTime(clock);
     const age = (performance.now() - bite.current.at) / 1000;
-    // À chaque clic, ça mord : le bouchon plonge et le bateau tangue, puis tout se calme.
     const jolt = prefersReducedMotion() ? 0 : bite.current.strength * Math.exp(-3.5 * age) * Math.sin(13 * age);
 
-    // Le mouillage tourne autour de l'île selon la forme de l'écran, pour rester dans le cadre.
     const bearing = tideBerth(size.width / size.height);
     const cos = Math.cos(bearing);
     const sin = Math.sin(bearing);
     dock.rotation.y = bearing;
 
-    // `tide.swell` : la vague soulevée au large pendant la grande marée ; nulle le reste du temps.
     boat.position.y = waveHeight(BERTH * sin, BERTH * cos, t) - 0.04 + tide.swell * 0.14;
     boat.rotation.z = Math.sin(t * 0.9 + 2) * 0.06 + jolt + tide.swell * 0.24;
     boat.updateMatrix();
 
-    // Tant que la marée est haute, le bouchon reste sous l'eau : la prise n'a pas lâché.
     const sunk = readTidePhase() === 'calm' ? 0 : 0.32;
     const swell = waveHeight(FLOAT_X * cos + FLOAT_Z * sin, FLOAT_Z * cos - FLOAT_X * sin, t);
     float.position.y = swell - sunk - jolt * 1.6;
 
-    // Le fil suit : du bout de la canne, qui bouge avec le bateau, jusqu'au bouchon.
     tip.copy(ROD_TIP).applyMatrix4(boat.matrix);
     hook.set(FLOAT_X, float.position.y + 0.08, FLOAT_Z);
     const length = span.copy(hook).sub(tip).length();
@@ -97,7 +77,6 @@ export function TideWatch({ enabled }: TideWatchProps) {
     line.quaternion.setFromUnitVectors(UP, span.divideScalar(length));
     line.scale.set(1, length, 1);
 
-    // Un rond dans l'eau autour du bouchon.
     const spread = age / (RIPPLE_TIME / 1000);
     ripple.visible = spread < 1;
     if (!ripple.visible) return;
@@ -118,7 +97,6 @@ export function TideWatch({ enabled }: TideWatchProps) {
           <Suspense fallback={null}>
             <Model url={HULL} height={HULL_HEIGHT} />
           </Suspense>
-          {/* La canne : épaisse et claire, pour se voir de loin sur l'eau. */}
           <mesh position={ROD_MIDDLE} quaternion={ROD_TILT} castShadow>
             <cylinderGeometry args={[0.018, 0.04, ROD_LENGTH, 6]} />
             <meshStandardMaterial color="#e8a44c" roughness={0.8} />

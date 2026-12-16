@@ -4,12 +4,6 @@ type NavigatorWithUAData = Navigator & {
   userAgentData?: { brands: { brand: string }[] }
 }
 
-/**
- * Filtre SVG de réfraction pour les bulles « liquid glass ».
- * Il ne marche bien que sur Chromium (Chrome, Edge) : on ajoute alors la classe
- * `lg-refract` sur <html>, et le CSS branche le filtre. Ailleurs, simple flou.
- * À placer une seule fois dans l'application.
- */
 export function LiquidGlassFilter() {
   useEffect(() => {
     const uaData = (navigator as NavigatorWithUAData).userAgentData

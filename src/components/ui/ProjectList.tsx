@@ -5,7 +5,7 @@ interface ProjectListProps {
   onSelectProject: (projectId: string) => void;
 }
 
-/** Tous les projets clients : logo, type, état et aperçu. Un clic ouvre le détail d'un projet. */
+// la liste des projets clients, un clic ouvre le détail
 export function ProjectList({ onSelectProject }: ProjectListProps) {
   return (
     <div className="space-y-3.5">

@@ -2,7 +2,6 @@ import { CERTIFICATIONS, DIPLOMAS } from '../../../data/etudes';
 import { FicheHeading } from '../FicheHeading';
 import { DiplomaList } from './DiplomaList';
 
-/** Mes diplômes et mes certifications. */
 export function FicheDiplomes() {
   return (
     <div className="space-y-5">

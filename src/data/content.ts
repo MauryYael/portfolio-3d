@@ -3,13 +3,9 @@ import type { Zone } from '../types/zone';
 import { CLIENT_PROJECTS } from './projects';
 import { MONTAGE, PASSIONS } from './perso';
 
-/** La bulle commune des projets clients du Pôle CodaCut. */
 export const PROJECTS_BUBBLE_ID = 'projets';
 
-/**
- * Les bulles de chaque pôle, dans l'ordre de la constellation :
- * celles de gauche de haut en bas, puis celles de droite.
- */
+// les bulles de chaque pôle, gauche puis droite
 export const ZONE_CONTENT: Record<Zone, Bubble[]> = {
   codacut: [
     {
@@ -21,13 +17,13 @@ export const ZONE_CONTENT: Record<Zone, Bubble[]> = {
     },
     { id: 'services', label: 'Ce que je fais', side: 'left', size: 'md', visual: { kind: 'icon', icon: 'layout' } },
     {
-      // Une seule bulle pour tous les projets : ses logos sont dérivés de la liste des projets.
       id: PROJECTS_BUBBLE_ID,
       label: 'Projets clients',
       side: 'right',
       size: 'xl',
       visual: {
         kind: 'logos',
+        // les logos viennent direct de la liste des projets
         items: CLIENT_PROJECTS.map((project) => ({ src: project.logo, tone: project.logoTone })),
       },
     },

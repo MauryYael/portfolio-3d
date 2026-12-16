@@ -2,7 +2,6 @@ import { AGENCY, AGENCY_FACTS, METHOD } from '../../../data/codacut';
 import { FicheHeading } from '../FicheHeading';
 import { Icon } from '../Icon';
 
-/** L'agence CodaCut : le logo, qui je suis, mes engagements et ma méthode. */
 export function FicheAgence() {
   return (
     <div className="space-y-5">

@@ -10,11 +10,9 @@ import {
 } from 'three';
 import { ambientDelta, ambientTime } from './utils/motion';
 
-/** Une boule de nuage : [x, y, z, rayon]. */
 type Puff = [number, number, number, number];
 
 interface CloudData {
-  /** Position autour de l'île : angle en degrés, distance au centre, altitude. */
   angle: number;
   radius: number;
   height: number;
@@ -22,10 +20,6 @@ interface CloudData {
   shape: BufferGeometry;
 }
 
-/**
- * Soude les boules d'un nuage en une seule géométrie : un nuage = un seul appel de dessin.
- * Boules aplaties : le nuage s'étale au lieu de ressembler à un rocher.
- */
 function createCloudGeometry(puffs: Puff[]) {
   const positions: number[] = [];
   for (const [x, y, z, radius] of puffs) {
@@ -39,7 +33,6 @@ function createCloudGeometry(puffs: Puff[]) {
   return geometry;
 }
 
-// Trois silhouettes, du gros cumulus au petit nuage.
 const LARGE = createCloudGeometry([
   [0, 0, 0, 0.62],
   [0.62, -0.06, 0.08, 0.46],
@@ -61,8 +54,6 @@ const SMALL = createCloudGeometry([
   [-0.46, -0.04, 0.08, 0.34],
 ]);
 
-// Valeurs fixes plutôt que Math.random() : le rendu reste pur (ch. 7).
-// Couronne proche : des nuages qui passent derrière les pôles sans jamais les cacher.
 const NEAR: CloudData[] = [
   { angle: 250, radius: 11.5, height: 3.4, scale: 1.05, shape: LARGE },
   { angle: 40, radius: 12.5, height: 4, scale: 1.25, shape: MEDIUM },
@@ -71,7 +62,6 @@ const NEAR: CloudData[] = [
   { angle: 190, radius: 13.6, height: 4.8, scale: 1.35, shape: MEDIUM },
   { angle: 95, radius: 12, height: 3.6, scale: 0.9, shape: SMALL },
 ];
-// Couronne lointaine : de gros nuages que la brume pâlit, pour donner de la profondeur.
 const FAR: CloudData[] = [
   { angle: 20, radius: 30, height: 4.2, scale: 3.2, shape: LARGE },
   { angle: 75, radius: 36, height: 5.4, scale: 3.8, shape: MEDIUM },
@@ -81,7 +71,6 @@ const FAR: CloudData[] = [
   { angle: 300, radius: 31, height: 4.4, scale: 3.3, shape: LARGE },
 ];
 
-// Un seul matériau pour tous les nuages. L'émissif bleuté garde le dessous clair, sans ombre grise.
 const CLOUD_MATERIAL = new MeshStandardMaterial({
   color: '#ffffff',
   emissive: '#d6e9f5',
@@ -107,7 +96,6 @@ function Cloud({ data }: { data: CloudData }) {
   );
 }
 
-/** Nuages low-poly : deux couronnes qui tournent lentement autour de l'île, à des vitesses différentes. */
 export function Clouds() {
   const nearRef = useRef<Group>(null);
   const farRef = useRef<Group>(null);
@@ -116,9 +104,6 @@ export function Clouds() {
     const near = nearRef.current;
     if (near) {
       near.rotation.y += ambientDelta(delta) * 0.012;
-      // Sur un écran étroit (téléphone, tablette, fenêtre 4:3), la caméra recule jusqu'à la couronne proche, voire
-      // au-delà : un nuage placé de son côté boucherait la vue du pôle ou se dessinerait devant la plage.
-      // Dès qu'elle approche de la couronne, les nuages de son côté se dissipent, le temps de passer.
       const cameraAngle = Math.atan2(camera.position.x, camera.position.z);
       const farCamera = MathUtils.smoothstep(Math.hypot(camera.position.x, camera.position.z), 8.5, 10);
       near.children.forEach((cloud, index) => {

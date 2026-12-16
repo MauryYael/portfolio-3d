@@ -22,7 +22,6 @@ const WOOD = '#a0704c';
 const WOOD_DARK = '#7d573b';
 const STEEL = '#aab1ba';
 
-// Dimensions du bâtiment : largeur (x), profondeur (z), hauteur des murs, épaisseur.
 const WIDTH = 1.5;
 const DEPTH = 1.3;
 const HEIGHT = 0.78;
@@ -39,13 +38,11 @@ const SURVIVAL = '/models/survival';
 
 preloadModels(`${SURVIVAL}/barrel.glb`, `${SURVIVAL}/box-large.glb`, `${SURVIVAL}/box.glb`);
 
-// Bidons de l'étagère : [couleur, position le long du mur].
 const CANS: [string, number][] = [
   ['#0270e1', -0.08],
   ['#e8791a', 0.04],
   ['#12a594', 0.16],
 ];
-// Pieds de l'établi : [x, z] depuis le mur du fond.
 const BENCH_LEGS: [number, number][] = [
   [0, 0.04],
   [0, 0.24],
@@ -53,7 +50,6 @@ const BENCH_LEGS: [number, number][] = [
   [0.52, 0.24],
 ];
 
-/** Un pignon : le triangle de mur sous le toit, à l'avant et à l'arrière. */
 function createGableGeometry() {
   const triangle = new Shape();
   triangle.moveTo(-WIDTH / 2, 0);
@@ -63,21 +59,14 @@ function createGableGeometry() {
   return new ExtrudeGeometry(triangle, { depth: THICK, bevelEnabled: false });
 }
 
-/**
- * Le garage du Pôle Perso (maquette, Kenney n'en propose pas) : toit à deux pans,
- * rideau métallique à moitié remonté, atelier à l'intérieur, planches de surf sur le côté.
- * L'ouverture regarde vers +z.
- */
 export function Garage({ position, rotation }: GarageProps) {
   const gable = useMemo(() => createGableGeometry(), []);
 
   return (
     <group position={position} rotation-y={rotation}>
-      {/* Dalle et seuil en béton */}
       <Block size={[WIDTH + 0.16, FLOOR + 0.04, DEPTH + 0.16]} position={[0, FLOOR / 2 - 0.02, 0]} color="#c2bbae" />
       <Block size={[1.3, 0.05, 0.46]} position={[0, 0.012, DEPTH / 2 + 0.3]} color="#b5aea1" />
 
-      {/* Murs, piliers de façade et linteau */}
       <Block size={[WIDTH, HEIGHT, THICK]} position={[0, FLOOR + HEIGHT / 2, -DEPTH / 2 + THICK / 2]} color={WALL} />
       {[-1, 1].map((side) => (
         <group key={side}>
@@ -91,7 +80,6 @@ export function Garage({ position, rotation }: GarageProps) {
             position={[side * (WIDTH / 2 - 0.075), FLOOR + HEIGHT / 2, DEPTH / 2 - THICK / 2]}
             color={WALL}
           />
-          {/* Soubassement plus foncé */}
           <Block
             size={[THICK + 0.02, 0.11, DEPTH + 0.02]}
             position={[side * (WIDTH / 2 - THICK / 2), FLOOR + 0.055, 0]}
@@ -102,7 +90,6 @@ export function Garage({ position, rotation }: GarageProps) {
             position={[side * (WIDTH / 2 - 0.075), FLOOR + 0.055, DEPTH / 2 - THICK / 2]}
             color={PLINTH}
           />
-          {/* Parois intérieures sombres : l'intérieur paraît profond */}
           <Block
             size={[0.01, HEIGHT - 0.02, DEPTH - 2 * THICK]}
             position={[side * (WIDTH / 2 - THICK - 0.006), FLOOR + HEIGHT / 2, 0]}
@@ -115,7 +102,6 @@ export function Garage({ position, rotation }: GarageProps) {
         position={[0, FLOOR + 0.055, -DEPTH / 2 + THICK / 2]}
         color={PLINTH}
       />
-      {/* Le linteau remonte un peu dans le pignon : aucun jour entre les deux pièces */}
       <Block size={[WIDTH, 0.18, THICK]} position={[0, EAVES - 0.07, DEPTH / 2 - THICK / 2]} color={WALL} />
       <Block size={[WIDTH - 2 * THICK, 0.012, DEPTH - 2 * THICK]} position={[0, FLOOR + 0.006, 0]} color="#a59d90" />
       <Block
@@ -124,7 +110,6 @@ export function Garage({ position, rotation }: GarageProps) {
         color={INSIDE}
       />
 
-      {/* Pignons avant et arrière, œil-de-bœuf en façade */}
       <mesh geometry={gable} position={[0, EAVES, DEPTH / 2 - THICK]} castShadow receiveShadow>
         <meshStandardMaterial color={WALL} roughness={0.9} />
       </mesh>
@@ -140,7 +125,6 @@ export function Garage({ position, rotation }: GarageProps) {
         <meshStandardMaterial color="#7cc0e8" emissive="#3d8fc4" emissiveIntensity={0.3} roughness={0.2} />
       </mesh>
 
-      {/* Toit à deux pans, nervures et faîtage */}
       {[-1, 1].map((side) => (
         <group
           key={side}
@@ -155,7 +139,6 @@ export function Garage({ position, rotation }: GarageProps) {
       ))}
       <Block size={[0.1, 0.05, DEPTH + 0.28]} position={[0, EAVES + RISE + 0.05, 0]} color={ROOF_DARK} />
 
-      {/* Rideau métallique aux deux tiers remonté */}
       {[0, 1].map((slat) => (
         <Block
           key={slat}
@@ -166,7 +149,6 @@ export function Garage({ position, rotation }: GarageProps) {
       ))}
       <Block size={[WIDTH - 0.3, 0.03, 0.045]} position={[0, EAVES - 0.332, DEPTH / 2 - THICK / 2]} color="#8d8678" />
 
-      {/* Atelier : panneau à outils, établi, caisse rouge */}
       <Block size={[0.52, 0.27, 0.015]} position={[0.26, FLOOR + 0.5, BACK + 0.02]} color="#c98b4f" />
       <Block size={[0.028, 0.15, 0.012]} position={[0.1, FLOOR + 0.5, BACK + 0.032]} color={STEEL} />
       <Block size={[0.028, 0.12, 0.012]} position={[0.17, FLOOR + 0.515, BACK + 0.032]} color={STEEL} />
@@ -188,7 +170,6 @@ export function Garage({ position, rotation }: GarageProps) {
       <Block size={[0.1, 0.012, 0.02]} position={[0.14, FLOOR + 0.4, BACK + 0.14]} color="#2c2f34" />
       <Block size={[0.07, 0.07, 0.09]} position={[0.43, FLOOR + 0.335, BACK + 0.16]} color="#5d6470" />
 
-      {/* Pile de pneus, bidons et casque sur l'étagère */}
       {[0, 1, 2].map((tire) => (
         <mesh
           key={tire}
@@ -216,7 +197,6 @@ export function Garage({ position, rotation }: GarageProps) {
       <Block size={[0.02, 0.035, 0.085]} position={[-WIDTH / 2 + THICK + 0.145, FLOOR + 0.64, 0.25]} color="#1f2125" />
       <Block size={[0.09, 0.12, 0.055]} position={[0.52, FLOOR + 0.06, 0.38]} color="#d9412f" />
 
-      {/* Lampe d'atelier suspendue au faîtage */}
       <Tube
         from={[0, EAVES + RISE - 0.05, 0.1]}
         to={[0, EAVES - 0.02, 0.1]}
@@ -228,10 +208,8 @@ export function Garage({ position, rotation }: GarageProps) {
         <sphereGeometry args={[0.04, 10, 8]} />
         <meshStandardMaterial color="#fff1c2" emissive="#ffd257" emissiveIntensity={1.2} />
       </mesh>
-      {/* La lampe éclaire vraiment l'atelier, sinon l'intérieur reste dans l'ombre du toit */}
       <pointLight position={[0, EAVES - 0.14, 0.1]} intensity={0.55} distance={1.7} decay={1.6} color="#ffe3ad" />
 
-      {/* Fenêtre sur le mur de gauche */}
       <Block size={[0.02, 0.26, 0.38]} position={[-WIDTH / 2 - 0.006, FLOOR + 0.48, 0.05]} color={PLINTH} />
       <mesh position={[-WIDTH / 2 - 0.012, FLOOR + 0.48, 0.05]}>
         <boxGeometry args={[0.02, 0.2, 0.32]} />
@@ -239,7 +217,6 @@ export function Garage({ position, rotation }: GarageProps) {
       </mesh>
       <Block size={[0.024, 0.2, 0.014]} position={[-WIDTH / 2 - 0.013, FLOOR + 0.48, 0.05]} color={PLINTH} />
 
-      {/* Mur du fond : fenêtre à volets, œil-de-bœuf dans le pignon, échelle accrochée */}
       <Block size={[0.4, 0.28, 0.02]} position={[-0.3, FLOOR + 0.47, -DEPTH / 2 - 0.006]} color={PLINTH} />
       <mesh position={[-0.3, FLOOR + 0.47, -DEPTH / 2 - 0.012]}>
         <boxGeometry args={[0.34, 0.22, 0.02]} />
@@ -282,7 +259,6 @@ export function Garage({ position, rotation }: GarageProps) {
         <Block key={x} size={[0.02, 0.03, 0.04]} position={[x, FLOOR + 0.275, -DEPTH / 2 - 0.02]} color={STEEL} />
       ))}
 
-      {/* Râtelier à planches sur le mur de droite */}
       {[-0.46, -0.08, 0.3].map((z) => (
         <Tube
           key={z}
@@ -310,7 +286,6 @@ export function Garage({ position, rotation }: GarageProps) {
         stripe="#e8791a"
       />
 
-      {/* Fût et caisses contre le mur de gauche */}
       <Model url={`${SURVIVAL}/barrel.glb`} position={[-WIDTH / 2 - 0.16, 0.02, -0.42]} height={0.26} />
       <Model
         url={`${SURVIVAL}/box-large.glb`}

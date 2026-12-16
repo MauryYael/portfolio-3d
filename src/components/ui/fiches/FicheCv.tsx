@@ -1,11 +1,6 @@
 import { CV } from '../../../data/etudes';
 import { Icon } from '../Icon';
 
-/**
- * Mon CV : la page s'affiche dans la fiche, un clic l'ouvre en grand dans un nouvel onglet.
- * <object> affiche le PDF quand le navigateur sait le faire ; sinon, son contenu
- * (une page dessinée) sert de repli.
- */
 export function FicheCv() {
   return (
     <div className="space-y-4">

@@ -7,7 +7,6 @@ type Vec3 = [number, number, number];
 
 interface LighthouseProps {
   position: Vec3;
-  /** Orientation : la porte regarde vers +z quand la rotation vaut 0. */
   rotation?: number;
 }
 
@@ -31,16 +30,11 @@ const MULLIONS = 8;
 
 const BEAM_LENGTH = 2;
 
-/**
- * Le cône d'un faisceau : sa couleur passe du blanc (à la lampe) au noir (au bout).
- * En mélange additif, le noir n'ajoute rien : le faisceau s'éteint progressivement.
- */
 function createBeamGeometry() {
   const geometry = new ConeGeometry(0.24, BEAM_LENGTH, 16, 6, true);
   const position = geometry.attributes.position;
   const colors: number[] = [];
   for (let index = 0; index < position.count; index += 1) {
-    // 1 à la pointe (côté lampe), 0 à la base.
     const strength = (position.getY(index) + BEAM_LENGTH / 2) / BEAM_LENGTH;
     const value = strength ** 1.6;
     colors.push(value, value, value);
@@ -51,31 +45,26 @@ function createBeamGeometry() {
 
 const BEAM_GEOMETRY = createBeamGeometry();
 
-/** Rayon de la tour à une hauteur donnée : elle s'affine vers le haut. */
 function towerRadius(y: number) {
   const t = (y - BASE_HEIGHT) / (BANDS * BAND_HEIGHT);
   return BOTTOM_RADIUS + (TOP_RADIUS - BOTTOM_RADIUS) * t;
 }
 
-// Petites fenêtres : [hauteur, angle autour de la tour].
 const WINDOWS: [number, number][] = [
   [BASE_HEIGHT + BAND_HEIGHT * 1.5, 0],
   [BASE_HEIGHT + BAND_HEIGHT * 2.5, 2.3],
   [BASE_HEIGHT + BAND_HEIGHT * 3.5, -1.9],
 ];
 
-/** Phare rouge et blanc : socle de pierre, galerie à rambarde, lanterne vitrée et faisceau tournant. */
 export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
   const beamRef = useRef<Group>(null);
 
-  // Animation image par image : on mute l'objet 3D via la ref, hors du rendu (ch. 7).
   useFrame((_, delta) => {
     if (beamRef.current) beamRef.current.rotation.y += ambientDelta(delta) * 0.7;
   });
 
   return (
     <group position={position} rotation-y={rotation}>
-      {/* Socle de pierre à huit pans, et les marches devant la porte */}
       <mesh position={[0, BASE_HEIGHT / 2 - 0.06, 0]} rotation-y={Math.PI / 8} castShadow receiveShadow>
         <cylinderGeometry args={[0.45, 0.54, BASE_HEIGHT + 0.12, 8]} />
         <meshStandardMaterial color={STONE} roughness={1} flatShading />
@@ -96,7 +85,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         </mesh>
       ))}
 
-      {/* La tour : cinq bandes qui s'affinent */}
       {Array.from({ length: BANDS }, (_, band) => {
         const bottom = BASE_HEIGHT + band * BAND_HEIGHT;
         return (
@@ -107,7 +95,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         );
       })}
 
-      {/* Porte en bois dans son encadrement de pierre */}
       <mesh position={[0, BASE_HEIGHT + 0.16, BOTTOM_RADIUS - 0.035]} castShadow>
         <boxGeometry args={[0.2, 0.32, 0.05]} />
         <meshStandardMaterial color="#cfc9bb" roughness={0.9} />
@@ -121,7 +108,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         <meshStandardMaterial color="#d9b24a" roughness={0.4} />
       </mesh>
 
-      {/* Fenêtres */}
       {WINDOWS.map(([y, angle]) => (
         <group key={angle} rotation-y={angle}>
           <mesh position={[0, y, towerRadius(y) - 0.012]}>
@@ -135,7 +121,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         </group>
       ))}
 
-      {/* Galerie : console, plancher et rambarde */}
       <mesh position={[0, TOWER_TOP - 0.035, 0]} castShadow>
         <cylinderGeometry args={[GALLERY_RADIUS - 0.02, TOP_RADIUS, 0.07, 18]} />
         <meshStandardMaterial color={IRON} roughness={0.8} />
@@ -165,7 +150,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         <meshStandardMaterial color={IRON} roughness={0.7} />
       </mesh>
 
-      {/* Lanterne : muret, vitrage lumineux et ses montants */}
       <mesh position={[0, LANTERN_BASE + 0.025, 0]} castShadow>
         <cylinderGeometry args={[0.185, 0.195, 0.05, 16]} />
         <meshStandardMaterial color={WHITE} roughness={0.8} />
@@ -187,7 +171,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         );
       })}
 
-      {/* Toit : débord, cône rouge à huit pans et épi */}
       <mesh position={[0, ROOF_BASE + 0.015, 0]} castShadow>
         <cylinderGeometry args={[0.215, 0.215, 0.03, 16]} />
         <meshStandardMaterial color={IRON} roughness={0.8} />
@@ -205,7 +188,6 @@ export function Lighthouse({ position, rotation = 0 }: LighthouseProps) {
         <meshStandardMaterial color={IRON} roughness={0.6} />
       </mesh>
 
-      {/* Faisceau double qui tourne : deux cônes très légers, pointe vers la lampe, qui s'éteignent au loin */}
       <group ref={beamRef} position={[0, LANTERN_BASE + 0.05 + GLASS_HEIGHT / 2, 0]} userData={{ dynamic: true }}>
         {[-1, 1].map((side) => (
           <mesh

@@ -9,11 +9,11 @@ interface ZoneHeaderProps {
   onClose: () => void;
 }
 
-/** La bulle-titre d'un pôle ouvert : son nom, les autres pôles et le retour à l'île. */
+// bulle-titre du pôle ouvert
 export function ZoneHeader({ zone, onSelectZone, onClose }: ZoneHeaderProps) {
   const info = ZONE_INFO[zone];
-  // Le même identifiant que dans FocusLayout : la section du pôle est nommée par ce titre.
   const titleId = `focus-title-${zone}`;
+  // les 2 autres pôles pour sauter de l'un à l'autre
   const otherZones = ZONES.filter((other) => other !== zone);
 
   return (

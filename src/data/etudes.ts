@@ -1,8 +1,5 @@
 import type { Diploma, TagGroup, TimelineStep } from '../types/content';
 
-// Diplômes, certification et parcours fournis par Yael (bac, bachelor, certificat CyberV).
-// Une entrée à compléter plus tard peut porter isPlaceholder: true (affichée en pointillés).
-
 export const DIPLOMAS: Diploma[] = [
   {
     id: 'bachelor',
@@ -52,7 +49,6 @@ export const TIMELINE: TimelineStep[] = [
 export const CV = {
   file: '/perso/cv.pdf',
   owner: 'Yael Maury',
-  /** Le vrai CV, adresse et téléphone floutés (le texte en a été retiré du PDF). */
   isPlaceholder: false,
 };
 

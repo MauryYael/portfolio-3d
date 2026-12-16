@@ -1,9 +1,7 @@
 interface BrandProps {
-  /** Pendant la visite d'un pôle, le logo s'efface. */
   isHidden: boolean;
 }
 
-/** Le logo CodaCut et le titre du site, en haut à gauche. */
 export function Brand({ isHidden }: BrandProps) {
   return (
     <header

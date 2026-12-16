@@ -16,18 +16,14 @@ const NATURE = '/models/nature';
 
 preloadModels(`${NATURE}/campfire_stones.glb`, `${NATURE}/log.glb`);
 const LOG = '#7d573b';
-/** Les bûches posées en faisceau : angle autour du foyer. */
 const LOG_ANGLES = [0.3, 2.4, 4.5];
-/** Les bouffées de fumée : la même boule facettée, décalée dans le temps. */
 const SMOKE_PUFFS = [0, 1, 2, 3, 4, 5];
 const SMOKE_GEOMETRY = new IcosahedronGeometry(1, 1);
 
-/** Le feu de camp de la plage : cercle de pierres, bûches en faisceau, flammes, fumée, deux rondins pour s'asseoir. */
 export function Campfire({ position }: CampfireProps) {
   const flamesRef = useRef<Group>(null);
   const smokeRef = useRef<Group>(null);
 
-  // Les flammes s'étirent et se tassent : mutation via la ref, hors du rendu (ch. 7).
   useFrame(({ clock }) => {
     const flames = flamesRef.current;
     if (!flames) return;
@@ -38,12 +34,10 @@ export function Campfire({ position }: CampfireProps) {
     });
     flames.rotation.y = Math.sin(time * 1.3) * 0.3;
 
-    // La fumée : chaque bouffée monte, grossit, dérive avec le vent puis s'efface, en boucle.
     smokeRef.current?.children.forEach((child, index) => {
       const puff = child as Mesh<IcosahedronGeometry, MeshStandardMaterial>;
       const life = (time * 0.16 + index / SMOKE_PUFFS.length) % 1;
       puff.position.set(life * 0.2 + Math.sin(time * 0.9 + index * 2) * 0.015, 0.25 + life * 0.7, -life * 0.08);
-      // Bouffée aplatie qui tourne sur elle-même : moins « boule » qu'une sphère régulière.
       const size = 0.03 + life * 0.07;
       puff.scale.set(size * 1.25, size * 0.78, size * 1.1);
       puff.rotation.set(index * 0.9, time * 0.35 + index * 1.7, index * 0.5);
@@ -94,7 +88,6 @@ export function Campfire({ position }: CampfireProps) {
         ))}
       </group>
 
-      {/* Deux rondins pour s'asseoir autour du feu */}
       <Model url={`${NATURE}/log.glb`} position={[-0.4, -0.01, 0.08]} rotation={0.2} height={0.1} />
       <Model url={`${NATURE}/log.glb`} position={[0.1, -0.01, 0.44]} rotation={1.45} height={0.1} />
     </group>

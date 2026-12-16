@@ -6,7 +6,6 @@ interface FichePassionProps {
   passion: Passion;
 }
 
-/** Une passion : la photo en grand, quelques mots et des repères. */
 export function FichePassion({ passion }: FichePassionProps) {
   return (
     <div className="space-y-4">

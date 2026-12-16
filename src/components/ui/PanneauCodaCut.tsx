@@ -10,10 +10,6 @@ import { FicheTagGroups } from './fiches/FicheTagGroups';
 import { FocusLayout } from './FocusLayout';
 import { ProjectList } from './ProjectList';
 
-/**
- * Le Pôle CodaCut : l'agence et ses services à gauche, les projets clients à droite.
- * Les projets partagent une seule bulle : sa fiche montre la liste, puis le détail du projet choisi.
- */
 export function PanneauCodaCut({
   isOpen,
   detail,
@@ -22,7 +18,6 @@ export function PanneauCodaCut({
   onClose,
   onSelectZone,
 }: ZoneViewProps) {
-  // Le projet ouvert dans la bulle des projets, s'il y en a un (valeur dérivée du state reçu).
   const projectIndex =
     detail?.bubbleId === PROJECTS_BUBBLE_ID
       ? CLIENT_PROJECTS.findIndex((project) => project.id === detail.itemId)

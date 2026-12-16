@@ -9,7 +9,6 @@ import { ZoneLabel } from './ZoneLabel';
 
 type Vec3 = [number, number, number];
 
-/** Une boîte cliquable de plus, en coordonnées de l'île : un objet du pôle posé à l'écart. */
 interface ExtraBox {
   position: Vec3;
   size: Vec3;
@@ -18,25 +17,19 @@ interface ExtraBox {
 
 interface ZoneHitboxProps {
   zone: Zone;
-  /** Centre de la zone, au niveau du sol. */
   position: Vec3;
   size: Vec3;
-  /** Orientation de la boîte, pour qu'elle épouse le bâtiment. */
   rotation?: number;
-  /** Objets du pôle posés à l'écart (phare, ponton...) : ils ouvrent la même zone. */
   extras?: ExtraBox[];
   labelHeight: number;
   ringRadius: number;
   isActive: boolean;
-  /** Une zone est ouverte : les étiquettes s'effacent pendant la visite. */
   isLabelHidden: boolean;
   onSelect: (zone: Zone) => void;
 }
 
-// Au-delà de quelques pixels entre l'appui et le relâchement, c'était une rotation.
 const CLICK_TOLERANCE = 6;
 
-/** Boîte invisible posée sur une zone : survol, clic et étiquette. */
 export function ZoneHitbox({
   zone,
   position,
@@ -52,11 +45,9 @@ export function ZoneHitbox({
   const [isHovered, setIsHovered] = useState(false);
   const layout = ZONE_LAYOUT[zone];
 
-  // L'anneau de survol épouse le relief : géométrie calculée une fois par zone (valeur dérivée).
   const [centerX, , centerZ] = position;
   const ring = useMemo(() => createGroundRing(centerX, centerZ, ringRadius), [centerX, centerZ, ringRadius]);
 
-  // Custom hook de Drei : synchronise le curseur du DOM avec le survol (ch. 5 et 8).
   useCursor(isHovered);
 
   function handlePointerOver(event: ThreeEvent<PointerEvent>) {

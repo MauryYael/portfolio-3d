@@ -1,38 +1,21 @@
 import type { Zone } from '../../types/zone';
 
-/**
- * Placement des pôles dans la scène 3D (parcours B).
- * Les noms et sous-titres des pôles restent dans data/zones.ts (ZONE_INFO, parcours A) :
- * ce fichier ne garde que ce dont la 3D a besoin pour poser les bâtiments et cadrer la caméra.
- * Valeurs reprises de la maquette (maquette/src/data/zones.ts).
- */
-
 export interface FocusView {
   x: number;
   z: number;
-  /** Hauteur du point visé au-dessus du sol. */
   lift: number;
-  /** Largeur (unités 3D) qui doit tenir entre les bulles. */
   width: number;
-  /** Largeur à faire tenir sur téléphone, quand elle diffère : tout l'écran est libre, on cadre plus large. */
   mobileWidth?: number;
   distance: number;
-  /** Direction d'où arrive la caméra (radians, autour de l'axe vertical). */
   azimuth: number;
-  /** Angle depuis la verticale : proche de π/2, on est presque au niveau du sol. */
   polar: number;
 }
 
 export interface ZoneLayout {
-  /** Couleur du pôle dans la scène (anneau de survol). */
   color: string;
-  /** Angle (radians, autour de l'axe vertical) vers lequel la zone est tournée sur l'île. */
   facing: number;
-  /** Centre de la zone sur l'île (x, z). */
   center: [number, number];
-  /** Vue rapprochée : point visé, largeur à cadrer, distance et inclinaison de la caméra. */
   focus: FocusView;
-  /** Classes Tailwind des étiquettes, écrites en entier pour que Tailwind les détecte. */
   bgClass: string;
   textClass: string;
 }

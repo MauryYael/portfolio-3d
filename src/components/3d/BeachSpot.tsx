@@ -13,7 +13,6 @@ const WHITE = '#fbf8f1';
 const STRIPES = 6;
 const TOWEL_LENGTH = 0.54;
 
-/** Un coin de plage : parasol orange et blanc planté dans le sable, serviette rayée à côté. */
 export function BeachSpot({ position, rotation }: BeachSpotProps) {
   return (
     <group position={position} rotation-y={rotation}>

@@ -6,7 +6,6 @@ interface SatelliteDishProps {
   scale?: number;
 }
 
-/** Parabole blanche inclinée vers le ciel, sur son pied. */
 export function SatelliteDish({ position, rotation, scale = 1 }: SatelliteDishProps) {
   return (
     <group position={position} rotation-y={rotation} scale={scale}>
@@ -18,7 +17,6 @@ export function SatelliteDish({ position, rotation, scale = 1 }: SatelliteDishPr
         <cylinderGeometry args={[0.022, 0.022, 0.16, 8]} />
         <meshStandardMaterial color="#9aa3ae" roughness={0.5} />
       </mesh>
-      {/* La coupelle, tournée vers l'avant et le ciel */}
       <group position={[0, 0.22, 0]} rotation-x={-0.75}>
         <mesh castShadow>
           <sphereGeometry args={[0.22, 20, 8, 0, Math.PI * 2, 0, 0.95]} />

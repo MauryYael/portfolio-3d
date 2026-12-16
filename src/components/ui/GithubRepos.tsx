@@ -3,7 +3,6 @@ import { fetchRepos, GITHUB_USER } from '../../api/github'
 import type { GithubRepo } from '../../types/github'
 import { Icon } from './Icon'
 
-// Rendu repris de la maquette : la logique (state, effet, AbortController) est celle écrite plus haut, inchangée.
 const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: '#3178c6',
   JavaScript: '#e8c22c',
@@ -24,13 +23,16 @@ export function GithubRepos() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // annuler la requête
     const controller = new AbortController()
 
     async function load() {
       try {
         const data = await fetchRepos(GITHUB_USER, controller.signal)
         setRepos(data)
-      } catch (err) {
+      }
+      // si c'est annulé c'est normal
+       catch (err) {
         if (controller.signal.aborted) return
         setError(err instanceof Error ? err.message : 'Erreur inconnue')
       } finally {
@@ -40,8 +42,10 @@ export function GithubRepos() {
 
     load()
     return () => controller.abort()
+  // [] pour lancer la fonction une seule fois à l'ouverture du composant
   }, [])
 
+  // affichage selon l'état
   if (isLoading) {
     return (
       <ul className="space-y-2" aria-busy="true" aria-label="Chargement des projets GitHub">

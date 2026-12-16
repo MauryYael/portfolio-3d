@@ -1,7 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-// Textures dessinées dans un canvas : rien à télécharger, mêmes entrées, même image.
-
 function createTexture(width: number, height: number, draw: (context: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -25,7 +23,6 @@ const CODE_LINES = [
   { text: 'codacut', color: '#ffa657' },
 ];
 
-/** Écran de terminal : quelques lignes de commandes. */
 export function createTerminalTexture() {
   return createTexture(320, 208, (ctx) => {
     ctx.fillStyle = '#0d1520';
@@ -46,7 +43,6 @@ export function createTerminalTexture() {
   });
 }
 
-/** Façade d'une baie de serveurs : tiroirs et diodes. */
 export function createRackTexture() {
   return createTexture(128, 256, (ctx) => {
     ctx.fillStyle = '#1e2633';
@@ -68,7 +64,6 @@ export function createRackTexture() {
   });
 }
 
-/** Panneau d'affichage : bouclier de sécurité et petite courbe. */
 export function createShieldBoardTexture() {
   return createTexture(256, 160, (ctx) => {
     ctx.fillStyle = '#5468ff';
@@ -104,7 +99,6 @@ export function createShieldBoardTexture() {
   });
 }
 
-/** Panneau d'affichage : barres de progression façon tableau de bord. */
 export function createStatsBoardTexture() {
   return createTexture(256, 160, (ctx) => {
     ctx.fillStyle = '#0d1520';

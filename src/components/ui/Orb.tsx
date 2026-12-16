@@ -6,18 +6,13 @@ import { OrbVisualView } from './OrbVisualView';
 
 interface OrbProps {
   bubble: Bubble;
-  /** Rang dans la constellation : décale l'apparition et fixe la place en pastille. */
   index: number;
   position: OrbPosition;
   isActive: boolean;
   onToggle: (bubbleId: string) => void;
 }
 
-/**
- * Une bulle ronde de la constellation. Sa place vient de variables CSS :
- * le CSS la fait jaillir du bâtiment, flotter, puis se ranger en pastille
- * quand une fiche est ouverte (voir index.css).
- */
+// le composant pour les 17 bulles
 export function Orb({ bubble, index, position, isActive, onToggle }: OrbProps) {
   const style = {
     '--i': index,

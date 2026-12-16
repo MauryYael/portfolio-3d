@@ -7,7 +7,6 @@ interface FicheTagGroupsProps {
   groups: TagGroup[];
 }
 
-/** Des pastilles rangées par famille : technologies du Pôle CodaCut, compétences du Pôle Études. */
 export function FicheTagGroups({ intro, groups }: FicheTagGroupsProps) {
   return (
     <div className="space-y-4">

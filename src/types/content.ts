@@ -1,7 +1,5 @@
 import type { IconName } from '../components/ui/Icon';
 
-// Formes des contenus affichés dans les fiches (ch. 2).
-
 export interface Fact {
   id: string;
   icon: IconName;
@@ -20,10 +18,10 @@ export interface Service {
   icon: IconName;
   title: string;
   description: string;
-  /** Projet qui illustre le service : un clic ouvre sa fiche dans la bulle des projets. */
   example: { label: string; projectId: string };
 }
 
+// la forme d'un projet client
 export interface ClientProject {
   id: string;
   name: string;
@@ -34,7 +32,6 @@ export interface ClientProject {
   logoTone: 'light' | 'dark';
   preview: string;
   summary: string;
-  /** Titre de la rubrique d'avant-projet : « Avant » ou « Le besoin ». */
   beforeLabel: string;
   before: string;
   done: string[];
@@ -54,7 +51,6 @@ export interface Diploma {
   title: string;
   place: string;
   period: string;
-  /** Vrai tant que l'information n'a pas été fournie. */
   isPlaceholder: boolean;
 }
 
@@ -75,7 +71,6 @@ export interface Passion {
   facts: string[];
   image: string;
   imageAlt: string;
-  /** Cadrage de la photo dans son cadre (CSS object-position), par exemple « center 85% ». */
   imagePosition?: string;
   isPlaceholder: boolean;
 }

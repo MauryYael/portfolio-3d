@@ -9,7 +9,6 @@ import { FicheParcours } from './fiches/FicheParcours';
 import { FicheTagGroups } from './fiches/FicheTagGroups';
 import { FocusLayout } from './FocusLayout';
 
-/** Le Pôle Études : diplômes, parcours et CV à gauche, compétences à droite. */
 export function PanneauEtudes({ isOpen, detail, onOpenBubble, onCloseBubble, onClose, onSelectZone }: ZoneViewProps) {
   let fiche: ReactNode = null;
   if (detail?.bubbleId === 'diplomes') fiche = <FicheDiplomes />;

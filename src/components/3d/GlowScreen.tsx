@@ -8,11 +8,9 @@ interface GlowScreenProps {
   width: number;
   height: number;
   texture: Texture;
-  /** Hauteur d'un pied : 0 pour un écran fixé au mur. */
   poleHeight?: number;
 }
 
-/** Écran lumineux encadré, au mur ou sur pied. */
 export function GlowScreen({ position, rotation = 0, width, height, texture, poleHeight = 0 }: GlowScreenProps) {
   const centerY = poleHeight + height / 2;
 
@@ -28,7 +26,6 @@ export function GlowScreen({ position, rotation = 0, width, height, texture, pol
         <boxGeometry args={[width + 0.04, height + 0.04, 0.03]} />
         <meshStandardMaterial color="#2b3038" roughness={0.6} />
       </mesh>
-      {/* Capot arrière : l'écran reste lisible de dos */}
       <mesh position={[0, centerY, -0.034]}>
         <boxGeometry args={[width * 0.7, height * 0.6, 0.02]} />
         <meshStandardMaterial color="#6a7385" roughness={0.6} />

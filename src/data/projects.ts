@@ -1,6 +1,6 @@
 import type { ClientProject } from '../types/content';
 
-/** Les projets clients de CodaCut, affichés dans la bulle « Projets clients » du Pôle CodaCut. */
+// mes projets clients
 export const CLIENT_PROJECTS: ClientProject[] = [
   {
     id: 'stella-di-lava',
@@ -9,7 +9,6 @@ export const CLIENT_PROJECTS: ClientProject[] = [
     context: 'Paillote, golfe de Lava',
     status: 'En ligne',
     logo: '/clients/stella-di-lava-logo.webp',
-    // Logo doré, pensé pour un fond sombre.
     logoTone: 'dark',
     preview: '/clients/stella-di-lava.webp',
     summary: 'Une paillote sans aucun site. Aujourd’hui, sa carte est en ligne, en français et en anglais.',

@@ -11,7 +11,6 @@ type Vec3 = [number, number, number];
 
 interface AgencyProps {
   position: Vec3;
-  /** La façade regarde vers +z quand la rotation vaut 0. */
   rotation: number;
 }
 
@@ -34,17 +33,13 @@ const TRIM = '#5d6470';
 const FRAME = '#565c6b';
 const GLASS = '#6aa5d6';
 
-// Repères du bâtiment Kenney, une fois mis à l'échelle (hauteur 1,15) et retourné :
-// le bloc à étage est à gauche (façade en z = 0,6), l'aile basse à droite (façade en z = 0,5).
 const FACADE = 0.6;
 const WING_CENTER = 0.56;
 const WING_ROOF = 0.68;
 const DOOR_X = -0.26;
-// Murs latéraux : plans x = ±1,03, centrés un peu en arrière (z = -0,055).
 const SIDE_WALL = 1.03;
 const SIDE_CENTER = -0.055;
 
-// Terrasse en bois devant la façade.
 const DECK_WIDTH = 2.3;
 const DECK_NEAR = 0.55;
 const DECK_FAR = 2.11;
@@ -58,13 +53,11 @@ const TABLES: [number, number][] = [
 const RAIL_POSTS = [0.75, 1.2, 1.65, 2.07];
 
 interface SideWindowProps {
-  /** -1 : mur de gauche (bloc à étage), 1 : mur de droite (aile basse). */
   side: number;
   y: number;
   width?: number;
 }
 
-/** Fenêtre à deux vitres sur un mur latéral, dans le style de celles du modèle. */
 function SideWindow({ side, y, width = 0.46 }: SideWindowProps) {
   const x = side * SIDE_WALL;
   return (
@@ -83,26 +76,19 @@ function SideWindow({ side, y, width = 0.46 }: SideWindowProps) {
   );
 }
 
-/**
- * Le QG CodaCut : l'agence (modèle Kenney), son auvent rayé au-dessus de la porte,
- * l'enseigne posée sur le toit de l'aile, et la terrasse en bois avec ses tables.
- */
 export function Agency({ position, rotation }: AgencyProps) {
   return (
     <group position={position} rotation-y={rotation}>
-      {/* Le modèle est retourné : sa vraie façade (porte et fenêtres) regarde le visiteur */}
       <Model url={`${CITY}/building-e.glb`} position={[0, -0.03, 0]} rotation={Math.PI} height={1.15} />
       <Awning position={[DOOR_X, -0.01, FACADE + 0.2]} rotation={0} />
       <ShopSign position={[WING_CENTER, WING_ROOF + 0.25, 0.26]} rotation={0} width={0.96} legs={0.08} doubleSided />
 
-      {/* Murs latéraux : fenêtres (le modèle les laisse aveugles) et descente de gouttière */}
       <SideWindow side={-1} y={0.29} />
       <SideWindow side={-1} y={0.83} />
       <SideWindow side={1} y={0.29} />
       <Block size={[0.03, 1.03, 0.03]} position={[-SIDE_WALL - 0.03, 0.54, -0.49]} color={TRIM} />
       <Block size={[0.03, 0.03, 0.07]} position={[-SIDE_WALL - 0.03, 0.04, -0.47]} color={TRIM} />
 
-      {/* Terrasse : planches, bandeau et poteaux (le terrain descend vers la plage) */}
       {Array.from({ length: PLANK_COUNT }, (_, index) => (
         <Block
           key={index}
@@ -131,10 +117,8 @@ export function Agency({ position, rotation }: AgencyProps) {
       ))}
       <Block size={[0.07, 0.5, 0.07]} position={[0, DECK_TOP - 0.27, DECK_FAR - 0.04]} color={DARK_WOOD} />
 
-      {/* Marche du côté où arrive le chemin */}
       <Block size={[0.24, 0.035, 0.6]} position={[DECK_WIDTH / 2 + 0.13, 0.012, 1.55]} color={WOODS[1]} />
 
-      {/* Garde-corps du côté mer */}
       {RAIL_POSTS.map((z) => (
         <Block
           key={z}
@@ -152,7 +136,6 @@ export function Agency({ position, rotation }: AgencyProps) {
         />
       ))}
 
-      {/* Tables sous parasol, chaises, portable ouvert sur une table */}
       {TABLES.map(([x, z]) => (
         <group key={x} position={[x, DECK_TOP, z]}>
           <Parasol position={[0, 0, 0]} />
@@ -167,10 +150,8 @@ export function Agency({ position, rotation }: AgencyProps) {
         height={0.075}
       />
 
-      {/* Caméra sur trépied au coin de la terrasse : le « montage vidéo » de l'enseigne */}
       <FilmCamera position={[-0.92, DECK_TOP, 1.9]} rotation={-0.55} />
 
-      {/* Jardinière fleurie le long de l'aile, plantes en pot de part et d'autre de la porte */}
       <Block size={[0.86, 0.13, 0.15]} position={[WING_CENTER, DECK_TOP + 0.065, FACADE - 0.01]} color={TRIM} />
       <Block size={[0.8, 0.02, 0.1]} position={[WING_CENTER, DECK_TOP + 0.125, FACADE - 0.01]} color="#6b4a33" />
       {[-0.28, 0, 0.28].map((x, index) => (
@@ -190,7 +171,6 @@ export function Agency({ position, rotation }: AgencyProps) {
         height={0.22}
       />
 
-      {/* Chevalet d'accueil tourné vers le chemin : deux panneaux d'ardoise qui s'appuient l'un sur l'autre */}
       <group position={[0.93, DECK_TOP, 1.06]} rotation-y={1.25}>
         {[-1, 1].map((side) => (
           <group key={side} position={[0, 0, side * 0.045]} rotation-x={-side * 0.15}>
@@ -208,7 +188,6 @@ export function Agency({ position, rotation }: AgencyProps) {
         ))}
       </group>
 
-      {/* Lampadaire au coin de la terrasse */}
       <LampPost position={[DECK_WIDTH / 2 - 0.07, DECK_TOP, DECK_FAR - 0.08]} />
     </group>
   );

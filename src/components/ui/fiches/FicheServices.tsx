@@ -2,11 +2,9 @@ import { SERVICES } from '../../../data/codacut';
 import { Icon } from '../Icon';
 
 interface FicheServicesProps {
-  /** Ouvre le projet client qui illustre un service. */
   onOpenProject: (projectId: string) => void;
 }
 
-/** Ce que je fais : chaque service renvoie vers le projet client qui le montre. */
 export function FicheServices({ onOpenProject }: FicheServicesProps) {
   return (
     <ul className="space-y-2.5">

@@ -6,7 +6,6 @@ interface DiplomaListProps {
   icon: 'graduation' | 'award';
 }
 
-/** Une liste de diplômes ou de certifications. Une entrée provisoire est en pointillés. */
 export function DiplomaList({ items, icon }: DiplomaListProps) {
   return (
     <ul className="space-y-2">

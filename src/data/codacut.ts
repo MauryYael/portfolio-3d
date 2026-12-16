@@ -1,7 +1,5 @@
 import type { Fact, MethodStep, Service, TagGroup } from '../types/content';
 
-// Textes repris de codacut.fr et des projets réels. À relire avant la mise en ligne.
-
 export const AGENCY = {
   logo: '/brand/codacut-logo.webp',
   portrait: '/brand/yael.jpg',
@@ -56,7 +54,6 @@ export const SERVICES: Service[] = [
     example: { label: 'Festival Sirocco', projectId: 'sirocco' },
   },
 ];
-
 
 export const TECHNOLOGIES: TagGroup[] = [
   { id: 'interface', title: 'Interface', tags: ['React', 'TypeScript', 'Tailwind CSS', 'Astro'] },

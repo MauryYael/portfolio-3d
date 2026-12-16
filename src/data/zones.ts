@@ -2,6 +2,7 @@ import type { Zone, ZoneInfo } from '../types/zone'
 
 export const ZONES: readonly Zone[] = ['codacut', 'etudes', 'perso']
 
+// infos de chaque pôle : titre, couleur, icône
 export const ZONE_INFO: Record<Zone, ZoneInfo> = {
   codacut: {
     id: 'codacut',

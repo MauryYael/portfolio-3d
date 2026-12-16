@@ -12,10 +12,6 @@ import {
 import { groundKind, heightAt } from './utils/terrain';
 import type { GroundKind } from './utils/terrain';
 
-// Petits détails semés sur l'île : touffes d'herbe et fleurs sur la prairie, galets et coquillages sur le sable.
-// Chaque famille est un seul maillage instancié : des centaines d'objets pour un seul appel de dessin.
-
-/** Zones laissées nues : [x, z, rayon]. Bâtiments, terrasse, dalles, feu de camp. */
 const CLEARINGS: [number, number, number][] = [
   [-2.55, 0.45, 1.25],
   [-3.34, 1.6, 1.5],
@@ -34,7 +30,6 @@ const FLOWER_TINTS = ['#ffffff', '#ffe27a', '#ffb3c7', '#c9b6ff', '#ffffff'];
 const PEBBLE_TINTS = ['#b9b4a8', '#a39d90', '#cfc9bc', '#c9b08a'];
 const SHELL_TINTS = ['#fbeee6', '#f6c9c0'];
 
-/** Pseudo-aléatoire déterministe dans [0, 1[ : le semis est le même à chaque rendu (ch. 7). */
 function random(index: number, salt: number) {
   const value = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453;
   return value - Math.floor(value);
@@ -44,7 +39,6 @@ function isClear(x: number, z: number) {
   return CLEARINGS.every(([cx, cz, radius]) => Math.hypot(x - cx, z - cz) > radius);
 }
 
-/** Tire `count` points sur un type de sol, hors des zones bâties. */
 function scatter(kind: GroundKind, count: number, salt: number) {
   const points: { x: number; z: number; seed: number }[] = [];
   for (let index = 0; points.length < count && index < count * 40; index += 1) {
@@ -75,7 +69,6 @@ function finish(mesh: InstancedMesh) {
   return mesh;
 }
 
-/** Touffes d'herbe : trois brins (des cônes fins) par touffe. */
 function createTufts() {
   const BLADES = 3;
   const tufts = scatter('grass', 150, 11);
@@ -101,7 +94,6 @@ function createTufts() {
   return finish(mesh);
 }
 
-/** Fleurs des prés : de petits boutons de couleur au ras de l'herbe, par groupes de trois. */
 function createFlowers() {
   const PER_PATCH = 3;
   const patches = scatter('grass', 34, 23);
@@ -129,7 +121,6 @@ function createFlowers() {
   return finish(mesh);
 }
 
-/** Galets et coquillages sur le sable : des cailloux aplatis, quelques-uns clairs près de l'eau. */
 function createPebbles() {
   const pebbles = scatter('sand', 90, 37);
   const stone = new IcosahedronGeometry(1, 0);
@@ -155,7 +146,6 @@ const TUFTS = createTufts();
 const FLOWERS = createFlowers();
 const PEBBLES = createPebbles();
 
-/** Les petits détails du sol, créés une fois au chargement du module puis simplement montrés. */
 export function GroundDetails() {
   return (
     <>

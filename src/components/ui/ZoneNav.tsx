@@ -5,17 +5,13 @@ import { Icon } from './Icon';
 interface ZoneNavProps {
   activeZone: Zone | null;
   visitedZones: Zone[];
-  /** Pendant la visite d'une zone, le menu descend hors de l'écran. */
   isHidden: boolean;
   onSelectZone: (zone: Zone) => void;
 }
 
-/**
- * Menu HTML des zones : le site reste utilisable au clavier et sans WebGL.
- * Il appelle le même onSelectZone que les clics 3D.
- */
+// menu du bas : marche au clavier et même sans la 3D
 export function ZoneNav({ activeZone, visitedZones, isHidden, onSelectZone }: ZoneNavProps) {
-  // Valeurs dérivées : calculées pendant le rendu, jamais stockées (ch. 4).
+  // valeurs dérivées, pas de state en plus
   const visitedCount = ZONES.filter((zone) => visitedZones.includes(zone)).length;
   const isComplete = visitedCount === ZONES.length;
 
@@ -42,6 +38,7 @@ export function ZoneNav({ activeZone, visitedZones, isHidden, onSelectZone }: Zo
       </div>
 
       <ul className="flex flex-1 items-center gap-1 md:gap-1.5">
+        {/* un bouton par pôle, la key c'est le nom du pôle */}
         {ZONES.map((zone) => {
           const info = ZONE_INFO[zone];
           const isActive = activeZone === zone;
@@ -63,6 +60,7 @@ export function ZoneNav({ activeZone, visitedZones, isHidden, onSelectZone }: Zo
                 </span>
                 <span className="hidden whitespace-nowrap md:inline">{info.shortTitle}</span>
                 <span className="sr-only md:hidden">{info.shortTitle}</span>
+                {/* la coche seulement si le pôle a été visité */}
                 {isVisited && (
                   <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-success text-success-content ring-2 ring-base-100 md:static md:ring-0">
                     <Icon name="check" className="size-3" />

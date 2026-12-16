@@ -4,17 +4,14 @@ import { Group } from 'three';
 import { ambientTime } from './utils/motion';
 
 interface Gull {
-  /** Centre du cercle de vol. */
   centerX: number;
   centerZ: number;
   radius: number;
   height: number;
-  /** Vitesse angulaire : le signe donne le sens de rotation. */
   speed: number;
   phase: number;
 }
 
-// Valeurs fixes plutôt que Math.random() : le rendu reste pur (ch. 7).
 const GULLS: Gull[] = [
   { centerX: 3.6, centerZ: -0.8, radius: 1.5, height: 3.5, speed: 0.42, phase: 0 },
   { centerX: 3.4, centerZ: -0.6, radius: 2.1, height: 3.9, speed: 0.34, phase: 2.4 },
@@ -25,11 +22,9 @@ const GULLS: Gull[] = [
 
 const WING = 0.13;
 
-/** Quelques mouettes qui tournent au-dessus de l'île en battant des ailes. */
 export function Seagulls() {
   const flockRef = useRef<Group>(null);
 
-  // Position, cap et battement d'ailes : mutations via la ref, hors du rendu (ch. 7).
   useFrame(({ clock }) => {
     const flock = flockRef.current;
     if (!flock) return;
@@ -43,7 +38,6 @@ export function Seagulls() {
         gull.height + Math.sin(time * 0.6 + gull.phase) * 0.18,
         gull.centerZ + Math.sin(angle) * gull.radius,
       );
-      // Le bec suit la tangente du cercle, l'oiseau penche vers l'intérieur du virage.
       bird.rotation.y = -angle + (gull.speed > 0 ? Math.PI : 0);
       bird.rotation.z = gull.speed > 0 ? -0.22 : 0.22;
 
@@ -56,7 +50,6 @@ export function Seagulls() {
   return (
     <group ref={flockRef}>
       {GULLS.map((gull) => (
-        // L'oiseau vole vers +x ; ses ailes s'étendent en z et pivotent autour du corps.
         <group key={gull.phase}>
           {[1, -1].map((side) => (
             <group key={side}>

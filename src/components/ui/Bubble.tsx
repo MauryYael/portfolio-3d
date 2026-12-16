@@ -5,7 +5,6 @@ interface BubbleProps {
   titleId: string;
   kicker: string;
   title: string;
-  /** Classe de couleur du pôle pour le sur-titre. */
   accentClass: string;
   isOpen: boolean;
   onClose: () => void;
@@ -14,11 +13,6 @@ interface BubbleProps {
   children: ReactNode;
 }
 
-/**
- * La grande bulle qui s'ouvre quand on clique sur une bulle de la constellation.
- * En-tête fixe (titre, précédent, suivant, fermer), contenu qui défile.
- * Toujours montée pour que la sortie s'anime ; fermée, elle devient inerte.
- */
 export function Bubble({
   titleId,
   kicker,

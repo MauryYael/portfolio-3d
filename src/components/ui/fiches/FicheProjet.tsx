@@ -6,18 +6,12 @@ import { TagList } from '../TagList';
 
 interface FicheProjetProps {
   project: ClientProject;
-  /** Rang du projet dans la liste, par exemple « 2/5 ». */
   position: string;
-  /** Nom du projet suivant, pour le lien de bas de fiche. */
   nextName: string;
   onBack: () => void;
   onNext: () => void;
 }
 
-/**
- * Le détail d'un projet client, à l'intérieur de la bulle « Projets clients » :
- * retour à la liste, aperçu du site, logo, situation de départ, travail réalisé, projet suivant.
- */
 export function FicheProjet({ project, position, nextName, onBack, onNext }: FicheProjetProps) {
   const isLive = project.status === 'En ligne';
 

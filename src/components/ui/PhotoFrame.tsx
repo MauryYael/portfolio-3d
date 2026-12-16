@@ -1,13 +1,10 @@
 interface PhotoFrameProps {
   src: string;
   alt: string;
-  /** Vrai tant que l'image est une illustration provisoire. */
   isPlaceholder: boolean;
-  /** Cadrage de la photo (CSS object-position). Centrée par défaut. */
   position?: string;
 }
 
-/** Photo incrustée dans une fiche. */
 export function PhotoFrame({ src, alt, isPlaceholder, position }: PhotoFrameProps) {
   return (
     <div className="photo-frame">

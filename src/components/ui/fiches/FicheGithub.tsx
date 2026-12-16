@@ -2,7 +2,6 @@ import { GITHUB_USER } from '../../../api/github';
 import { GithubRepos } from '../GithubRepos';
 import { Icon } from '../Icon';
 
-/** Mes dépôts publics, lus en direct sur GitHub. */
 export function FicheGithub() {
   return (
     <div className="space-y-4">

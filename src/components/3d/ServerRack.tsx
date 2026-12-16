@@ -16,7 +16,6 @@ const WIDTH = 0.19;
 const HEIGHT = 0.46;
 const DEPTH = 0.26;
 
-/** Baie de serveurs : un caisson sombre dont la façade scintille. */
 export function ServerRack({ position, faceTexture, phase }: ServerRackProps) {
   const faceRef = useRef<MeshStandardMaterial>(null);
 
@@ -47,7 +46,6 @@ export function ServerRack({ position, faceTexture, phase }: ServerRackProps) {
           roughness={0.5}
         />
       </mesh>
-      {/* Dos de la baie : porte arrière, ouïes d'aération et goulotte de câbles */}
       <mesh position={[0, HEIGHT / 2, -DEPTH / 2 - 0.004]}>
         <boxGeometry args={[WIDTH - 0.03, HEIGHT - 0.05, 0.008]} />
         <meshStandardMaterial color="#56617a" roughness={0.7} />

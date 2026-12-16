@@ -1,15 +1,9 @@
 interface BrowserFrameProps {
-  /** Capture pleine page du site. */
   src: string;
   alt: string;
-  /** Texte de la barre d'adresse. */
   address: string;
 }
 
-/**
- * Aperçu d'un site dans un cadre de navigateur.
- * Au survol, la capture défile jusqu'en bas.
- */
 export function BrowserFrame({ src, alt, address }: BrowserFrameProps) {
   return (
     <figure className="browser-frame">

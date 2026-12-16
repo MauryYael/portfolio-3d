@@ -12,13 +12,6 @@ import {
 } from 'three';
 import type { Object3D, Side, Texture } from 'three';
 
-// Fusionne les objets fixes de l'île (murs, troncs, rochers, pièces de la moto...) en quelques maillages.
-// Chaque objet garde sa couleur, recopiée sur ses sommets : des centaines d'appels de dessin en moins.
-// Un maillage par « famille » : faces simples, faces visibles des deux côtés (toiles de parasol),
-// et un par image de couleurs partagée (les modèles d'un même kit Kenney, marqués `userData.atlas`).
-// Restent à part : ce qui bouge (marqué `userData.dynamic`), ce qui brille, ce qui est transparent,
-// et les textures propres à un seul objet (enseigne, écrans).
-
 type SolidMesh = Mesh<BufferGeometry, MeshStandardMaterial>;
 
 interface Family {
@@ -66,12 +59,10 @@ function buildMesh({ side, map, positions, normals, colors, uvs }: Family) {
   const mesh = new Mesh(geometry, material);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  // Marqué dynamique pour ne pas être fusionné avec lui-même à la fusion suivante.
   mesh.userData.dynamic = true;
   return mesh;
 }
 
-/** Recopie les meshes fixes de `root` dans une géométrie par famille, exprimée dans le repère de `root`. */
 function mergeStaticMeshes(root: Group) {
   root.updateWorldMatrix(true, true);
   const toRoot = new Matrix4().copy(root.matrixWorld).invert();
@@ -84,19 +75,14 @@ function mergeStaticMeshes(root: Group) {
     const family = familyOf(families, mesh.material);
     const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
     geometry.applyMatrix4(matrix.multiplyMatrices(toRoot, mesh.matrixWorld));
-    // Objet posé en miroir (échelle négative) : ses triangles se retrouvent à l'envers et seraient
-    // éliminés comme des faces arrière. On rétablit leur sens en recopiant les sommets.
     const mirrored = matrix.determinant() < 0;
-    // Facettes franches : une normale par face, comme le fait `flatShading` au rendu.
     const recomputed = mesh.material.flatShading || !geometry.attributes.normal;
     if (recomputed) geometry.computeVertexNormals();
-    // Ces normales recalculées suivent le sens des triangles : en miroir, elles pointent vers l'intérieur.
     const outward = mirrored && recomputed ? -1 : 1;
 
     const { position, normal, uv } = geometry.attributes;
     const { r, g, b } = mesh.material.color;
     for (let step = 0; step < position.count; step += 1) {
-      // En miroir, les deux derniers sommets de chaque triangle sont échangés.
       const corner = step % 3;
       const index = mirrored && corner !== 0 ? step - corner + (3 - corner) : step;
       family.positions.push(position.getX(index), position.getY(index), position.getZ(index));
@@ -110,15 +96,9 @@ function mergeStaticMeshes(root: Group) {
   return { merged: [...families.values()].map(buildMesh), sources };
 }
 
-/**
- * Enveloppe l'île : au montage, les objets fixes sont fusionnés puis masqués.
- * En développement, après la modification à chaud d'un objet, recharger la page pour refaire la fusion.
- */
 export function StaticBatch({ children }: { children: ReactNode }) {
   const rootRef = useRef<Group>(null);
 
-  // useLayoutEffect : la fusion se fait avant la première image, sur les objets que R3F vient de créer.
-  // Ce sont des mutations d'objets three.js, hors du rendu React (ch. 7).
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return undefined;

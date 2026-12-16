@@ -5,11 +5,6 @@ interface GlassBubbleProps {
   children: ReactNode;
 }
 
-/**
- * La bulle-titre « liquid glass » : ombre, fond flouté (et réfracté), teinte et reflets,
- * empilés en calques sous le contenu. Son apparition est pilotée par le
- * `data-open` du conteneur parent (voir index.css).
- */
 export function GlassBubble({ contentClassName = 'p-5', children }: GlassBubbleProps) {
   return (
     <div className="liquid-bubble">

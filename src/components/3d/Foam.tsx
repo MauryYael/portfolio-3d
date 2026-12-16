@@ -6,7 +6,6 @@ import { shoreRadius } from './utils/terrain';
 
 const SEGMENTS = 180;
 
-/** Anneau d'écume qui suit la forme du rivage, entre deux distances à la ligne d'eau. */
 function createFoamGeometry(inner: number, outer: number) {
   const shore = Array.from({ length: SEGMENTS + 1 }, (_, j) => shoreRadius((j / SEGMENTS) * Math.PI * 2));
   const positions: number[] = [];
@@ -25,7 +24,6 @@ function createFoamGeometry(inner: number, outer: number) {
   return geometry;
 }
 
-/** L'écume : un liseré au bord de l'eau et deux rides plus au large, qui respirent avec la houle. */
 export function Foam() {
   const edgeRef = useRef<Group>(null);
   const edgeMaterialRef = useRef<MeshBasicMaterial>(null);
@@ -37,7 +35,6 @@ export function Foam() {
 
   useFrame(({ clock }) => {
     const t = ambientTime(clock);
-    // Le liseré avance et recule de quelques centimètres sur le sable.
     if (edgeRef.current) edgeRef.current.scale.setScalar(1 + 0.006 * Math.sin(t * 1.2));
     if (edgeMaterialRef.current) edgeMaterialRef.current.opacity = 0.7 + 0.12 * Math.sin(t * 1.2);
     if (nearMaterialRef.current) nearMaterialRef.current.opacity = 0.22 + 0.14 * Math.sin(t * 1.2 - 1.4);

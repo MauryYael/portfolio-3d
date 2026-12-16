@@ -6,10 +6,6 @@ interface BlockProps {
   color: string;
 }
 
-/**
- * Un pavé coloré qui projette et reçoit les ombres.
- * Sur l'île, les pavés sont ensuite fusionnés en un seul maillage par <StaticBatch>.
- */
 export function Block({ size, position, color }: BlockProps) {
   return (
     <mesh position={position} castShadow receiveShadow>

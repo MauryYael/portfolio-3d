@@ -1,3 +1,4 @@
+//les champs de l'api github que j'utilise
 export interface GithubRepo{
     id: number
     name: string

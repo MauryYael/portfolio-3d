@@ -44,7 +44,6 @@ interface IconProps {
   className?: string
 }
 
-// Tracés inspirés de Lucide (licence ISC), en ligne pour ne rien télécharger.
 const PATHS: Record<IconName, ReactNode> = {
   briefcase: (
     <>
@@ -276,7 +275,6 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
 }
 
-/** Icône SVG décorative : le texte voisin porte le sens. */
 export function Icon({ name, className = 'size-5' }: IconProps) {
   return (
     <svg

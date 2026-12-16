@@ -2,7 +2,6 @@ import { MONTAGE } from '../../../data/perso';
 import { Icon } from '../Icon';
 import { PhotoFrame } from '../PhotoFrame';
 
-/** Le montage vidéo : l'origine du « Cut » de CodaCut, et la formation Editing 360. */
 export function FicheMontage() {
   return (
     <div className="space-y-4">

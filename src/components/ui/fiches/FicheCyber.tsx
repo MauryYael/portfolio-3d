@@ -2,7 +2,6 @@ import { CYBER } from '../../../data/etudes';
 import { FicheHeading } from '../FicheHeading';
 import { Icon } from '../Icon';
 
-/** La cybersécurité : ce que j'apprends, sans chiffres. */
 export function FicheCyber() {
   return (
     <div className="space-y-4">

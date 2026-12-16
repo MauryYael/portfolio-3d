@@ -7,7 +7,6 @@ interface LampPostProps {
 
 const IRON = '#5d6470';
 
-/** Lampadaire : un mât fin sur son socle, coiffé d'un globe lumineux. */
 export function LampPost({ position, height = 0.8 }: LampPostProps) {
   return (
     <group position={position}>

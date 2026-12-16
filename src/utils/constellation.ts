@@ -1,15 +1,12 @@
 import type { Bubble } from '../types/bubble';
 
 export interface OrbPosition {
-  /** Position du centre de la bulle, en pourcentage de la largeur et de la hauteur de l'écran. */
   x: number;
   y: number;
 }
 
-/** Diamètre d'une bulle selon son gabarit, en unités CSS `--unit`. */
 export const ORB_SIZE: Record<Bubble['size'], number> = { xl: 11, lg: 8.4, md: 6.8, sm: 5.4 };
 
-/** Arcs dessinés à la main pour une à trois bulles d'un même côté (côté gauche). */
 const ARCS: Record<number, [number, number][]> = {
   1: [[15, 52]],
   2: [
@@ -23,7 +20,6 @@ const ARCS: Record<number, [number, number][]> = {
   ],
 };
 
-/** Positions du côté gauche pour `count` bulles : un arc, ou un zigzag au-delà de trois. */
 function leftPositions(count: number): [number, number][] {
   if (count in ARCS) return ARCS[count];
   return Array.from({ length: count }, (_, k): [number, number] => [
@@ -32,10 +28,6 @@ function leftPositions(count: number): [number, number][] {
   ]);
 }
 
-/**
- * Place les bulles autour du bâtiment : celles de gauche sur un arc à gauche,
- * celles de droite sur l'arc symétrique. Fonction pure : mêmes bulles, mêmes positions.
- */
 export function getOrbPositions(bubbles: Bubble[]): OrbPosition[] {
   const leftCount = bubbles.filter((bubble) => bubble.side === 'left').length;
   const rightCount = bubbles.length - leftCount;

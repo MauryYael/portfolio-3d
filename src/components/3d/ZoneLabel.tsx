@@ -15,20 +15,10 @@ interface ZoneLabelProps {
   isHidden: boolean;
 }
 
-/**
- * Étiquette HTML accrochée à un point de la scène.
- * Le nom et le sous-titre viennent de ZONE_INFO (data/zones.ts), les couleurs de ZONE_LAYOUT.
- * pointer-events-none : un clic traverse l'étiquette et atteint la hitbox derrière.
- * zIndexRange bas : les étiquettes restent sous les panneaux de l'interface.
- */
 export function ZoneLabel({ zone, position, isHighlighted, showCallToAction, isHidden }: ZoneLabelProps) {
   const { title, subtitle } = ZONE_INFO[zone];
   const { bgClass, textClass } = ZONE_LAYOUT[zone];
   const gl = useThree((state) => state.gl);
-  // L'étiquette s'accroche toujours au même élément : le cadre de la scène.
-  // Sans cela, <Html> l'accroche d'abord au cadre, puis, dès que la scène écoute la souris, à un autre élément,
-  // et la recrée au passage. Quand l'île est prête dès la première image (page ouverte en arrière-plan, modèles
-  // déjà arrivés), cette recréation tombe au milieu d'un rendu de React et l'étiquette pouvait disparaître.
   const portal = useMemo(() => ({ current: gl.domElement.parentElement ?? document.body }), [gl]);
 
   return (

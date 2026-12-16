@@ -8,11 +8,9 @@ type Vec3 = [number, number, number];
 interface AntennaProps {
   position: Vec3;
   height: number;
-  /** Décale le clignotement de la balise d'une antenne à l'autre. */
   phase?: number;
 }
 
-/** Mât d'antenne avec panneaux relais et balise rouge clignotante. */
 export function Antenna({ position, height, phase = 0 }: AntennaProps) {
   const beaconRef = useRef<MeshStandardMaterial>(null);
 

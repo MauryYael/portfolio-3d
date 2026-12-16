@@ -7,7 +7,7 @@ import { FicheMontage } from './fiches/FicheMontage';
 import { FichePassion } from './fiches/FichePassion';
 import { FocusLayout } from './FocusLayout';
 
-/** Le Pôle Perso : la moto et le surf à gauche, le montage vidéo et GitHub à droite. */
+// pôle perso : moto et surf = même fiche FichePassion avec des données différentes
 export function PanneauPerso({
   isOpen,
   detail,
