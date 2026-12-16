@@ -7,8 +7,6 @@ import { prefersReducedMotion } from '../utils/motion';
 import { tide } from './tideGauge';
 import { HOIST_AT, HOIST_TIME, score } from './tideTable';
 
-const NOTICE = '/tide/notice.webp';
-
 const WIDTH = 2.88;
 const HEIGHT = 3.84;
 const MARGIN = 0.08;
@@ -38,9 +36,14 @@ function spring(x: number) {
   return 1 + 2.70158 * t * t * t + 1.70158 * t * t;
 }
 
-export function Semaphore() {
+interface SemaphoreProps {
+  src: string;
+  phase?: number;
+}
+
+export function Semaphore({ src, phase = 0 }: SemaphoreProps) {
   const boardRef = useRef<Group>(null);
-  const notice = useTexture(NOTICE, (loaded) => {
+  const notice = useTexture(src, (loaded) => {
     loaded.anisotropy = 8;
   });
 
@@ -53,8 +56,8 @@ export function Semaphore() {
     board.visible = hoist > 0.002;
     board.scale.setScalar(Math.max(hoist, 0.002));
     lift.value = LIFT * MathUtils.clamp(hoist, 0, 1);
-    board.rotation.x = -0.22 + sway * 0.05 * Math.sin(tide.clock * 1.1);
-    board.rotation.z = sway * 0.09 * Math.sin(tide.clock * 0.8 + 0.6);
+    board.rotation.x = -0.22 + sway * 0.05 * Math.sin(tide.clock * 1.1 + phase);
+    board.rotation.z = sway * 0.09 * Math.sin(tide.clock * 0.8 + 0.6 + phase);
   });
 
   return (

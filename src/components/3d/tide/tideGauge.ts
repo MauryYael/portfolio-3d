@@ -79,7 +79,7 @@ export function tideReach(aspect: number) {
 }
 
 export function tideDip(aspect: number) {
-  return tide.level * 0.045 * smoothstep(aspect, 0.5, 0.75);
+  return tide.level * (0.045 * smoothstep(aspect, 0.5, 0.75) + 0.08 * (1 - smoothstep(aspect, 0.5, 0.62)));
 }
 
 export function tideSlide(aspect: number) {

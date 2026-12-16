@@ -64,7 +64,10 @@ function sway(since: number) {
   return (1 - swing) / 2;
 }
 
-const SIGN_ARM = 'rechts_2_2_7_0521';
+const SIGNS = [
+  { arm: 'rechts_2_2_7_0521', notice: '/tide/notice.webp', phase: 0 },
+  { arm: 'links_2_2_7_0492', notice: '/tide/notice-2.webp', phase: 2.1 },
+];
 
 function findHub(tip: Object3D) {
   let hub: Object3D | null = tip;
@@ -101,8 +104,8 @@ function prepare(scene: Object3D, clips: AnimationClip[]) {
   const mixer = new AnimationMixer(model);
   const actions: Record<string, AnimationAction> = {};
   const limbs: Limb[] = [];
-  const signArm = model.getObjectByName(SIGN_ARM) ?? model;
-  const hub = findHub(signArm);
+  const signArms = SIGNS.map((sign) => model.getObjectByName(sign.arm) ?? model);
+  const hub = findHub(signArms[0]);
   for (const clip of clips) {
     const tracks = clip.tracks.filter(
       (track) => model.getObjectByName(PropertyBinding.parseTrackName(track.name).nodeName) !== undefined,
@@ -119,7 +122,7 @@ function prepare(scene: Object3D, clips: AnimationClip[]) {
     let index = 0;
     for (const [limb, share] of shares) {
       index += 1;
-      const steady = limb === undefined || limb.getObjectByName(SIGN_ARM) !== undefined;
+      const steady = limb === undefined || SIGNS.some((sign) => limb.getObjectByName(sign.arm) !== undefined);
       limbs.push({
         action: mixer.clipAction(new AnimationClip(`${clip.name}:${index}`, clip.duration, share)),
         shift: steady ? 0 : ((index * 0.618) % 1) * SPREAD,
@@ -127,7 +130,7 @@ function prepare(scene: Object3D, clips: AnimationClip[]) {
       });
     }
   }
-  return { model, mixer, actions, limbs, signArm };
+  return { model, mixer, actions, limbs, signArms };
 }
 
 function cue(action: AnimationAction, time: number, weight: number) {
@@ -172,9 +175,9 @@ const grip = new Vector3();
 
 export function Undertow() {
   const { scene, animations } = useGLTF(URL);
-  const { model, mixer, actions, limbs, signArm } = useMemo(() => prepare(scene, animations), [scene, animations]);
+  const { model, mixer, actions, limbs, signArms } = useMemo(() => prepare(scene, animations), [scene, animations]);
   const mode = useRef<Mode | null>(null);
-  const signRef = useRef<Group>(null);
+  const signRefs = useRef<(Group | null)[]>([]);
 
   useEffect(() => {
     if (import.meta.env.DEV && window.__tide) window.__tide.model = model;
@@ -205,15 +208,24 @@ export function Undertow() {
     }
 
     model.updateMatrixWorld(true);
-    signRef.current?.position.copy(findBerth(model, signArm, grip));
+    signArms.forEach((arm, index) => {
+      signRefs.current[index]?.position.copy(findBerth(model, arm, grip));
+    });
   });
 
   return (
     <>
       <primitive object={model} />
-      <group ref={signRef}>
-        <Semaphore />
-      </group>
+      {SIGNS.map((sign, index) => (
+        <group
+          key={sign.arm}
+          ref={(group) => {
+            signRefs.current[index] = group;
+          }}
+        >
+          <Semaphore src={sign.notice} phase={sign.phase} />
+        </group>
+      ))}
     </>
   );
 }
